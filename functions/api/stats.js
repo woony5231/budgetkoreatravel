@@ -36,11 +36,31 @@ async function handlePost(context) {
   } catch {
     return Response.json({ ok: false, error: 'bad_json' }, { status: 400 });
   }
-  if (!timingSafeEqual(String(data.password || ''), String(env.ADMIN_PASSWORD))) {
-    // Small delay slows down password guessing against this endpoint.
+  // Rate limit: max 10 failed attempts per IP per 15 minutes (D1-backed,
+  // IP stored only as a salted hash).
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+  const ipHashBuf = await crypto.subtle.digest('SHA-256',
+    new TextEncoder().encode(String(env.ADMIN_PASSWORD) + ':' + ip));
+  const ipHash = [...new Uint8Array(ipHashBuf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  const windowStart = Math.floor(Date.now() / 900000);
+  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS auth_attempts (
+    ip_hash TEXT NOT NULL, window_start INTEGER NOT NULL, count INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (ip_hash, window_start))`).run();
+  const attempt = await env.DB.prepare(
+    'SELECT count FROM auth_attempts WHERE ip_hash = ?1 AND window_start = ?2'
+  ).bind(ipHash, windowStart).first();
+  if (attempt && attempt.count >= 10) {
+    return Response.json({ ok: false, error: 'too_many_attempts' },
+      { status: 429, headers: { 'Retry-After': '900' } });
+  }
+  if (!timingSafeEqual(String(data.password || '').slice(0, 200), String(env.ADMIN_PASSWORD))) {
+    await env.DB.prepare(`INSERT INTO auth_attempts (ip_hash, window_start, count) VALUES (?1, ?2, 1)
+      ON CONFLICT (ip_hash, window_start) DO UPDATE SET count = count + 1`)
+      .bind(ipHash, windowStart).run();
     await new Promise((resolve) => setTimeout(resolve, 500));
     return Response.json({ ok: false, error: 'wrong_password' }, { status: 401 });
   }
+  await env.DB.prepare('DELETE FROM auth_attempts WHERE ip_hash = ?1').bind(ipHash).run();
 
   const days = [1, 7, 30, 90].includes(data.days) ? data.days : 7;
   const from = seoulDateOffset(days - 1);

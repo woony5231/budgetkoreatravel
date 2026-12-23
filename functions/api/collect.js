@@ -81,8 +81,10 @@ async function handlePost(context) {
   }
 
   const date = seoulDate();
-  const path = clean(data.path, 200) || '/';
-  const lang = clean(data.lang, 10) || 'en';
+  const rawPath = clean(data.path, 200) || '/';
+  const path = /^\/[A-Za-z0-9/_-]*$/.test(rawPath) ? rawPath : '/';
+  const ALLOWED_LANGS = new Set(['en', 'ko', 'ja', 'zh-cn', 'zh-tw', 'vi', 'th']);
+  const lang = ALLOWED_LANGS.has(data.lang) ? data.lang : 'en';
   if (path.startsWith('/admin') || path.startsWith('/api')) {
     return Response.json({ ok: true, skipped: true });
   }
@@ -98,11 +100,13 @@ async function handlePost(context) {
   if (data.type === 'pageview') {
     stmts.push(bump('pageview', path, lang, ''));
     if (data.visit) stmts.push(bump('visit', '', lang, ''));
-    const ref = clean(data.ref, 120);
+    const refRaw = clean(data.ref, 120).replace(/[\u0000-\u001f\u007f]/g, '');
+    const ref = /^[A-Za-z0-9.-]+$/.test(refRaw) ? refRaw : '';
     if (ref && !/budgetkoreatravel/.test(ref)) stmts.push(bump('ref', '', '', ref));
     const country = request.cf && request.cf.country ? String(request.cf.country) : '';
     if (country && country !== 'XX' && country !== 'T1') stmts.push(bump('country', '', '', country));
-    const vid = clean(data.vid, 80);
+    const vidRaw = clean(data.vid, 80);
+    const vid = /^[A-Za-z0-9_-]{8,80}$/.test(vidRaw) ? vidRaw : '';
     if (vid) {
       const vhash = await sha256(date + ':' + vid);
       stmts.push(env.DB.prepare(
@@ -110,8 +114,10 @@ async function handlePost(context) {
       ).bind(date, vhash));
     }
   } else if (data.type === 'click') {
-    const kind = clean(data.kind, 30) || 'internal';
-    const target = clean(data.target, 200);
+    const ALLOWED_KINDS = new Set(['guide', 'google-maps', 'instagram', 'external',
+      'free-this-week', 'language-home', 'internal', 'anchor', 'affiliate', 'share']);
+    const kind = ALLOWED_KINDS.has(data.kind) ? data.kind : 'internal';
+    const target = clean(data.target, 200).replace(/[\u0000-\u001f\u007f]/g, '');
     stmts.push(bump('click:' + kind, path, lang, target));
   } else {
     return Response.json({ ok: false, error: 'bad_type' }, { status: 400 });
