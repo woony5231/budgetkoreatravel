@@ -119,9 +119,9 @@ async function handlePost(context) {
   } else if (data.type === 'click') {
     const ALLOWED_KINDS = new Set(['guide', 'google-maps', 'instagram', 'external',
       'free-this-week', 'language-home', 'internal', 'anchor', 'affiliate',
-      'affiliate-airalo', 'affiliate-klook', 'share']);
+      'affiliate-airalo', 'affiliate-klook', 'affiliate-aviasales', 'pinterest', 'share']);
     const kind = ALLOWED_KINDS.has(data.kind) ? data.kind : 'internal';
-    const target = clean(data.target, 200).replace(/[\u0000-\u001f\u007f]/g, '');
+    const target = clean(data.target, 200).replace(/[\u0000-\u001f\u007f<>"'`]/g, '');
     stmts.push(bump('click:' + kind, path, lang, target));
   } else {
     return Response.json({ ok: false, error: 'bad_type' }, { status: 400 });

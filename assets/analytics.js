@@ -63,6 +63,8 @@
         else if (/instagram\.com/i.test(href)) { kind = 'instagram'; target = 'instagram.com'; }
         else if (/airalo\.tpo\.mx/i.test(href)) { kind = 'affiliate-airalo'; target = 'airalo'; }
         else if (/klook\.tpo\.mx/i.test(href)) { kind = 'affiliate-klook'; target = 'klook'; }
+        else if (/aviasales\.tpo\.mx/i.test(href)) { kind = 'affiliate-aviasales'; target = 'aviasales'; }
+        else if (/pinterest\.com/i.test(href)) { kind = 'pinterest'; target = 'pinterest.com'; }
         else if (/\.tpo\.mx/i.test(href)) { kind = 'affiliate'; target = 'travelpayouts'; }
         else if (/google\.[a-z.]+\/maps|maps\.app\.goo\.gl|goo\.gl\/maps/i.test(href)) {
           kind = 'google-maps';

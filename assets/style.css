@@ -153,3 +153,5 @@ tr.sum td{font-weight:900;color:var(--navy);background:#FFF3D6}
 
 /* Noto Sans (2026-12-23): tabular figures for prices/tables */
 table,.price,.tier-price,.result .total,.fx,.fx-total,.price-chip,.dday,.today-badge{font-variant-numeric:tabular-nums}
+
+:focus-visible{outline:3px solid #D94841;outline-offset:2px}
