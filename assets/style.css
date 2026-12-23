@@ -132,3 +132,7 @@ tr.sum td{font-weight:900;color:var(--navy);background:#FFF3D6}
 .free-banner:hover{background:var(--red)}
 .free-banner .free-badge{flex:none}
 .free-banner-arrow{margin-left:auto;font-weight:900;font-size:1.2rem}
+.fx{font-size:.92rem;color:var(--muted);font-weight:600;margin:-4px 0 8px}
+.qa-box .fx{font-size:.92em;margin:0}
+.fx-note{font-size:.85rem;color:var(--muted);margin:8px 0 0}
+.fx-total{color:#D9E2EC;font-size:1rem;font-weight:600;margin-top:2px}

@@ -130,7 +130,7 @@
 <p>ราคาจริง ที่เที่ยวฟรี แผนเที่ยวประหยัดจากคนท้องถิ่น — วางแผนทริปเกาหลีด้วยตัวเลขจริง ไม่ต้องเดา</p>
 <div class="cta-row"><a class="cta" href="#calculator">คำนวณงบของฉัน</a><a class="cta secondary" href="/th/free-this-week/">ดูของฟรีสัปดาห์นี้</a></div>
 <span class="price-chip">เริ่ม ₩50,000/วัน · อัปเดตรายสัปดาห์</span>
-<p class="note">ราคาทั้งหมดเป็นเงินวอนเกาหลี (₩) ไม่ต้องเดาอัตราแลกเปลี่ยน — เช็กอัตราแลกเปลี่ยนของคุณเองก่อนเดินทาง</p>
+<p class="note">ราคาทั้งหมดเป็นเงินวอนเกาหลี (₩) แปลงเป็นบาทตามอัตราแลกเปลี่ยนวันที่ 23 ธ.ค. 2026 เพื่ออ้างอิง</p>
 <img class="hero-photo" src="https://images.pexels.com/photos/380707/pexels-photo-380707.jpeg?auto=compress&cs=tinysrgb&w=1200" alt="พระราชวังคยองบกกุงในโซล" fetchpriority="high">
 </section>
 <!-- Free This Week banner: update the count and soonest end date together with the weekly Free This Week refresh (see README). -->
@@ -138,10 +138,11 @@
 <section class="quick"><div class="quick-box">
 <h2>คำตอบสั้น ๆ: อยู่เกาหลีหนึ่งวันใช้เงินเท่าไหร่?</h2>
 <div class="tiers">
-<div class="tier"><span class="tag">แบ็กแพ็กเกอร์</span><div class="tier-price">₩50,000<span>/วัน</span></div><p>เตียงหอพักโฮสเทล อาหารตลาดและร้านคิมบับ นั่งรถไฟใต้ดินทุกที่ เที่ยวที่ฟรีเป็นส่วนใหญ่</p></div>
-<div class="tier featured"><span class="tag">สบาย ๆ</span><div class="tier-price">₩80,000<span>/วัน</span></div><p>ห้องส่วนตัวในเกสต์เฮาส์ อาหารร้านดี ๆ วันละหนึ่งมื้อ เที่ยวที่เสียเงินหนึ่งถึงสองแห่ง</p></div>
-<div class="tier"><span class="tag">ชิล ๆ</span><div class="tier-price">₩120,000<span>/วัน</span></div><p>โรงแรมประหยัด คาเฟ่และปิ้งย่างแบบไม่ต้องนับเงิน เหนื่อยเมื่อไหร่ก็นั่งแท็กซี่</p></div>
+<div class="tier"><span class="tag">แบ็กแพ็กเกอร์</span><div class="tier-price">₩50,000<span>/วัน</span></div><div class="fx" data-fx="50000">≈ ฿1,280</div><p>เตียงหอพักโฮสเทล อาหารตลาดและร้านคิมบับ นั่งรถไฟใต้ดินทุกที่ เที่ยวที่ฟรีเป็นส่วนใหญ่</p></div>
+<div class="tier featured"><span class="tag">สบาย ๆ</span><div class="tier-price">₩80,000<span>/วัน</span></div><div class="fx" data-fx="80000">≈ ฿2,040</div><p>ห้องส่วนตัวในเกสต์เฮาส์ อาหารร้านดี ๆ วันละหนึ่งมื้อ เที่ยวที่เสียเงินหนึ่งถึงสองแห่ง</p></div>
+<div class="tier"><span class="tag">ชิล ๆ</span><div class="tier-price">₩120,000<span>/วัน</span></div><div class="fx" data-fx="120000">≈ ฿3,060</div><p>โรงแรมประหยัด คาเฟ่และปิ้งย่างแบบไม่ต้องนับเงิน เหนื่อยเมื่อไหร่ก็นั่งแท็กซี่</p></div>
 </div>
+<p class="fx-note">แปลงค่าเงินตามอัตราแลกเปลี่ยนวันที่ 23 ธ.ค. 2026 เพื่ออ้างอิงเท่านั้น อัตราของบัตรหรือร้านแลกเงินจริงจะต่างออกไป</p>
 <p class="src">ต่อคน รวมที่พัก อาหาร และการเดินทางในเมือง ตัวเลขประมาณตรวจเมื่อธันวาคม 2026 — ค่าเครื่องบิน ช้อปปิ้ง และการเดินทางระหว่างเมืองแยกต่างหาก</p>
 </div>
 <div class="table-wrap"><table>
@@ -187,7 +188,7 @@
 <div><label for="style">สไตล์การเที่ยว</label><select id="style"><option value="50000">แบ็กแพ็กเกอร์ — ₩50,000/วัน</option><option value="80000" selected>สบาย ๆ — ₩80,000/วัน</option><option value="120000">ชิล ๆ — ₩120,000/วัน</option></select></div>
 <div><label for="city">ที่ไหน</label><select id="city"><option>โซล</option><option>ปูซาน</option><option>โซล + ปูซาน</option></select></div>
 </div>
-<div class="result"><div><div>ยอดรวมประมาณ</div><div class="total" id="total">₩400,000</div></div>
+<div class="result"><div><div>ยอดรวมประมาณ</div><div class="total" id="total">₩400,000</div><div class="fx-total" id="fxTotal">≈ ฿10,210</div></div>
 <div class="per"><span id="perday"></span><br><span id="summary"></span></div></div>
 <p class="fine">เป็นตัวเลขประมาณ ไม่ใช่คำสัญญา ค่าเครื่องบิน ช้อปปิ้ง และสถานที่เที่ยวเสียเงินแยกต่างหาก สไตล์ของคุณคือตัวกำหนดตัวเลขจริง</p>
 </div></section>

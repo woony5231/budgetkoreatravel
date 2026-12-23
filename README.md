@@ -51,8 +51,25 @@ Every push to the main branch redeploys automatically.
 
 - Text lives directly in each language's `index.html`. Edit the same section in
   every language file to keep them in sync.
-- Prices are in Korean won (₩) only — do not add exchange-rate conversions.
+- Prices are in Korean won (₩). Approximate conversions are shown only in
+  the budget calculator, the homepage tier prices (₩50,000/80,000/120,000)
+  and the cost guide's Quick Answer — do not add conversions elsewhere.
   Transport fares were checked in December 2026; recheck before updating.
+
+## Exchange rates (weekly refresh)
+
+- Rates live in one place: `FX_RATES` / `FX_DATE` at the top of
+  `assets/app.js` (KRW per 1 unit; USD/JPY/CNY/TWD/VND/THB). The calculator
+  result and every `[data-fx]` amount are computed from there, per page
+  language (en/ko→USD, ja→JPY, zh-cn→CNY, zh-tw→TWD, vi→VND, th→THB).
+- To refresh: check current mid-market rates (e.g. Finnhub), update
+  `FX_RATES`, `FX_DATE` and the `FX_NOTE` date strings in `app.js`, then
+  update the static fallback text inside the `[data-fx]` spans and the
+  `.fx-note` / hero `.note` lines in the 7 homepages and 7 cost guides
+  (amounts ₩50,000/80,000/120,000/400,000; rounding USD/CNY 1, JPY/TWD/THB
+  10, VND 1,000). Conversions are reference-only; say so wherever shown.
+- Last checked: 2026-12-23 (Finnhub): USD 1337.9, JPY 8.2775,
+  CNY 199.472, TWD 40.3565, VND 0.0513836, THB 39.1886.
 - Daily budget styles (calculator): Backpacker ₩50,000 / Comfortable ₩80,000 /
   Easygoing ₩120,000 per day including stay, food and local transport.
   The rates are the `<option value="...">` numbers in each page's calculator.
