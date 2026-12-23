@@ -119,3 +119,22 @@ Every push to the main branch redeploys automatically.
   page scope ("This page has no affiliate links"), never site-wide
   ("we don't take commissions yet") — About/Privacy disclose that the
   site does earn commissions.
+
+## Guides hub and OG images
+
+- `/guides/` (and `/ko/guides/` etc.) is the guides hub: all 20 guides
+  grouped by topic (money & prep / Seoul itineraries / transport /
+  food & stays / beyond Seoul / free), cards copied from the homepage
+  guide cards. When a guide is added or a homepage card changes, update
+  the hub cards in all 7 languages too, plus the hub ItemList JSON-LD.
+- Menu rule: the homepage "Guides" menu item keeps the in-page
+  `#guides` anchor; every subpage's "Guides" menu item links to that
+  language's hub (`/guides/`, `/ko/guides/`, ...). Guide breadcrumbs
+  also point at the hub URL.
+- OG images: every page type/guide has its own `og:image` (26 unique
+  images across main, hub, Free This Week, About, Privacy, Copyright
+  and the 20 guides; the 7 languages of one guide share one image).
+  Images are Pexels photos already used in the guide body, at `w=1200`.
+  Keep the JSON-LD Article `image`, `og:image` and `twitter:image`
+  identical, and keep `og:locale` per language
+  (en_US/ko_KR/ja_JP/zh_CN/zh_TW/vi_VN/th_TH).
