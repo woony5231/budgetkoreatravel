@@ -95,6 +95,14 @@ Every push to the main branch redeploys automatically.
 ## Weekly Free This Week refresh checklist
 
 - Update every language's `free-this-week/index.html` (same items/order).
+- **Every event card must have a photo**: first child of each
+  `<article class="card event-card">` is
+  `<img class="card-img" src="..." alt="..." loading="lazy">` with a
+  license-safe real photo matching the event (Pexels/Pixabay/Wikimedia
+  Commons only, hotlink preflight 200, no AI images, no unknown-copyright
+  photos), alt text translated per language, and Wikimedia/CC credits added
+  to the footer photo line. New events get a photo in the same refresh —
+  never ship a text-only card.
 - **Also update the Free This Week banner on every language homepage**
   (`index.html`, `ko/index.html`, ...): the item count and the soonest
   end date in the `.free-banner` link right below the hero. The banner
