@@ -85,3 +85,36 @@ tr.sum td{font-weight:900;color:var(--navy);background:#FFF3D6}
 .photo-card .map-link{margin-top:0;font-size:.85rem}
 .stay-grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
 .stay-grid .photo-card img{height:180px}
+
+/* guides + free this week */
+.article{max-width:760px;margin:0 auto;padding:36px 0 8px}
+.article h1{font-size:clamp(1.9rem,5vw,2.8rem);line-height:1.15;color:var(--navy);font-weight:900;margin:10px 0 12px}
+.article h2{margin-top:38px}
+.article h3{color:var(--navy);margin:22px 0 6px;font-size:1.15rem}
+.article p{margin:10px 0}
+.article ul,.article ol{margin:10px 0 10px 22px}
+.article li{margin:5px 0}
+.meta-line{color:var(--muted);font-size:.88rem;font-weight:600}
+.disclosure{font-size:.82rem;color:var(--muted);border:1px dashed var(--line);border-radius:10px;padding:10px 14px;margin:16px 0;background:#fff}
+.qa-box{background:#fff;border:2px solid var(--navy);border-radius:16px;padding:22px;box-shadow:6px 6px 0 var(--yellow);margin:20px 0}
+.qa-box .qa-title{font-weight:900;color:var(--red);text-transform:uppercase;letter-spacing:.06em;font-size:.8rem}
+.qa-box p{font-size:1.05rem}
+.toc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 22px;margin:20px 0}
+.toc b{color:var(--navy)}
+.toc ol{margin:8px 0 0 20px}
+.toc a{text-decoration:none;font-weight:600}
+.toc a:hover{color:var(--red)}
+.guide-photo{display:block;width:100%;height:clamp(200px,38vw,360px);object-fit:cover;border-radius:16px;margin:18px 0 6px;border:1px solid var(--line)}
+.photo-credit{font-size:.78rem;color:var(--muted);margin-bottom:14px}
+.tip-box{background:#FFF3D6;border:1px solid var(--yellow);border-radius:14px;padding:16px 20px;margin:18px 0}
+.tip-box b{color:var(--navy)}
+.related{max-width:760px;margin:0 auto;padding:10px 0 40px}
+.related .grid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.related a.card{text-decoration:none;display:block}
+.related a.card:hover{border-color:var(--red)}
+.guide-list .card a{font-weight:800;color:var(--red);text-decoration:none}
+.dday{display:inline-block;background:var(--red);color:#fff;font-weight:800;font-size:.78rem;border-radius:999px;padding:2px 12px;margin-left:8px;vertical-align:2px}
+.dday.soon{background:var(--navy)}
+.free-badge{display:inline-block;background:var(--yellow);color:var(--navy);font-weight:800;font-size:.78rem;border-radius:999px;padding:2px 12px}
+.event-meta{font-size:.92rem;color:var(--ink);margin:8px 0}
+.event-meta b{color:var(--navy)}
