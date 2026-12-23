@@ -125,15 +125,32 @@
       fxTotal=document.getElementById('fxTotal');
   if(!days)return;
   var fmt=new Intl.NumberFormat('en-US');
+  /* City adjustment (estimates): Busan daily costs run about 10%
+     below Seoul; Seoul + Busan adds a KTX round trip at the
+     Dec 2026 standard fare of \u20A954,400 each way. */
+  var KTX_ROUND_TRIP=54400*2;
+  var CITY_NOTE={
+    'en':{busan:'Busan \u2248 10% cheaper per day (estimate)',both:'incl. KTX round trip \u20A9108,800'},
+    'ko':{busan:'부산 하루 약 10% 저렴 (추정)',both:'KTX 왕복 \u20A9108,800 포함'},
+    'ja':{busan:'釜山は1日約10％安い目安',both:'KTX往復\u20A9108,800込み'},
+    'zh-cn':{busan:'釜山每天约便宜10%（估算）',both:'含KTX往返\u20A9108,800'},
+    'zh-tw':{busan:'釜山每天約便宜10%（估算）',both:'含KTX來回\u20A9108,800'},
+    'vi':{busan:'Busan rẻ hơn ~10%/ngày (ước tính)',both:'gồm KTX khứ hồi \u20A9108,800'},
+    'th':{busan:'ปูซานถูกกว่า ~10%/วัน (ประมาณ)',both:'รวม KTX ไป-กลับ \u20A9108,800'}
+  };
   function calc(){
     var d=Math.max(1,Math.min(60,parseInt(days.value,10)||1));
     var rate=parseInt(style.value,10);
-    var t=d*rate;
+    var where=city.value||'seoul';
+    var daily=where==='busan'?Math.round(rate*0.9):rate;
+    var t=d*daily+(where==='both'?KTX_ROUND_TRIP:0);
     total.textContent='\u20A9'+fmt.format(t);
     if(fxTotal)fxTotal.textContent=fxFormat(t)+' ('+(FX_NOTE[lang]||FX_NOTE.en)+')';
-    per.textContent='\u20A9'+fmt.format(rate)+' \u00D7 '+d;
+    per.textContent='\u20A9'+fmt.format(daily)+' \u00D7 '+d+
+      (where==='both'?' + \u20A9'+fmt.format(KTX_ROUND_TRIP):'');
+    var note=(CITY_NOTE[lang]||CITY_NOTE.en)[where];
     summary.textContent=city.options[city.selectedIndex].text+' \u00B7 '+
-      style.options[style.selectedIndex].text;
+      style.options[style.selectedIndex].text+(note?' \u00B7 '+note:'');
   }
   [days,style,city].forEach(function(el){el.addEventListener('input',calc);el.addEventListener('change',calc);});
   calc();

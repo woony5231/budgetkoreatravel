@@ -138,3 +138,16 @@ Every push to the main branch redeploys automatically.
   Keep the JSON-LD Article `image`, `og:image` and `twitter:image`
   identical, and keep `og:locale` per language
   (en_US/ko_KR/ja_JP/zh_CN/zh_TW/vi_VN/th_TH).
+
+## Canonical domain redirect and calculator cities
+
+- `functions/_middleware.js` 301-redirects the exact production
+  host `budgetkoreatravel.pages.dev` (any path) to
+  `https://budgetkoreatravel.com`. Preview subdomains
+  (`<hash>.budgetkoreatravel.pages.dev`) are not redirected, so
+  deployment previews stay reachable. Admin/API work on `.com`.
+- Budget calculator city adjustment (estimates, in `assets/app.js`):
+  Busan daily rate = Seoul rate × 0.9; Seoul + Busan adds a KTX
+  round trip ₩108,800 (₩54,400 each way, Dec 2026 fare). The
+  homepage itinerary total still quotes transport one-way, so the
+  calculator note says round trip explicitly.
