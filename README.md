@@ -159,3 +159,13 @@ Every push to the main branch redeploys automatically.
   round trip ₩108,800 (₩54,400 each way, Dec 2026 fare). The
   homepage itinerary total still quotes transport one-way, so the
   calculator note says round trip explicitly.
+
+## Font
+
+- Noto Sans everywhere (chosen 2026-12-23). Each page loads only
+  its language subset from Google Fonts (variable weight 400..900,
+  `display=swap`, preconnect): Noto Sans for en/vi, plus Noto Sans
+  KR/JP/SC/TC/Thai on ko/ja/zh-cn/zh-tw/th pages. The font stack
+  lives in `assets/style.css` body; new pages must copy the three
+  font `<link>` lines for their language before the style.css link.
+  Admin page uses Noto Sans + KR. Prices/tables use tabular numbers.
