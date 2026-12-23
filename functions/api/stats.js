@@ -87,15 +87,13 @@ async function handlePost(context) {
 
   const q = async (sql, ...binds) => (await db.prepare(sql).bind(...binds).all()).results || [];
 
-  const [totals, uniques, daily, byLang, topPages, clickKinds, clickTargets, refs, countries] =
+  const [totals, uniques, daily, byLang, topPages, clickKinds, clickTargets, refs, countries, utms] =
     await Promise.all([
       q(`SELECT kind, SUM(count) AS total FROM counters
          WHERE date >= ?1 AND kind IN ('pageview','visit') GROUP BY kind`, from),
       q(`SELECT COUNT(*) AS total FROM visitors WHERE date >= ?1`, from),
       q(`SELECT date, kind, SUM(count) AS total FROM counters
-         WHERE date >= ?1 AND kind IN ('pageview','visit','click:guide','click:google-maps',
-           'click:instagram','click:external','click:free-this-week','click:language-home',
-           'click:internal','click:anchor')
+         WHERE date >= ?1 AND (kind IN ('pageview','visit') OR kind LIKE 'click:%')
          GROUP BY date, kind ORDER BY date`, from),
       q(`SELECT lang, SUM(count) AS total FROM counters
          WHERE date >= ?1 AND kind = 'pageview' GROUP BY lang ORDER BY total DESC`, from),
@@ -110,6 +108,8 @@ async function handlePost(context) {
          WHERE date >= ?1 AND kind = 'ref' GROUP BY target ORDER BY total DESC LIMIT 15`, from),
       q(`SELECT target, SUM(count) AS total FROM counters
          WHERE date >= ?1 AND kind = 'country' GROUP BY target ORDER BY total DESC LIMIT 15`, from),
+      q(`SELECT target, SUM(count) AS total FROM counters
+         WHERE date >= ?1 AND kind = 'utm' GROUP BY target ORDER BY total DESC LIMIT 15`, from),
     ]);
 
   const totalOf = (kind) => (totals.find((r) => r.kind === kind) || {}).total || 0;
@@ -146,5 +146,6 @@ async function handlePost(context) {
     clickTargets,
     refs,
     countries,
+    utms,
   }, { headers: { 'Cache-Control': 'no-store' } });
 }

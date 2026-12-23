@@ -44,7 +44,14 @@
 
     var ref = '';
     try { if (document.referrer) ref = new URL(document.referrer).hostname; } catch (e) { /* ignore */ }
-    send({ type: 'pageview', visit: isNewSession ? 1 : 0, ref: ref });
+    var utm = '';
+    try {
+      var q = new URLSearchParams(location.search);
+      var us = (q.get('utm_source') || '').toLowerCase();
+      var um = (q.get('utm_medium') || '').toLowerCase();
+      if (/^[a-z0-9_-]{1,40}$/.test(us)) utm = us + (/^[a-z0-9_-]{1,40}$/.test(um) ? '/' + um : '');
+    } catch (e) { /* ignore */ }
+    send({ type: 'pageview', visit: isNewSession ? 1 : 0, ref: ref, utm: utm });
 
     document.addEventListener('click', function (ev) {
       try {
@@ -54,6 +61,9 @@
         var kind = 'internal', target = href.slice(0, 200);
         if (href.charAt(0) === '#') { kind = 'anchor'; }
         else if (/instagram\.com/i.test(href)) { kind = 'instagram'; target = 'instagram.com'; }
+        else if (/airalo\.tpo\.mx/i.test(href)) { kind = 'affiliate-airalo'; target = 'airalo'; }
+        else if (/klook\.tpo\.mx/i.test(href)) { kind = 'affiliate-klook'; target = 'klook'; }
+        else if (/\.tpo\.mx/i.test(href)) { kind = 'affiliate'; target = 'travelpayouts'; }
         else if (/google\.[a-z.]+\/maps|maps\.app\.goo\.gl|goo\.gl\/maps/i.test(href)) {
           kind = 'google-maps';
           try { target = decodeURIComponent(new URL(href).searchParams.get('query') || 'maps').slice(0, 120); }

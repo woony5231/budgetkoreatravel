@@ -103,6 +103,9 @@ async function handlePost(context) {
     const refRaw = clean(data.ref, 120).replace(/[\u0000-\u001f\u007f]/g, '');
     const ref = /^[A-Za-z0-9.-]+$/.test(refRaw) ? refRaw : '';
     if (ref && !/budgetkoreatravel/.test(ref)) stmts.push(bump('ref', '', '', ref));
+    const utmRaw = clean(data.utm, 90).toLowerCase();
+    const utm = /^[a-z0-9_-]{1,40}(\/[a-z0-9_-]{1,40})?$/.test(utmRaw) ? utmRaw : '';
+    if (utm) stmts.push(bump('utm', '', lang, utm));
     const country = request.cf && request.cf.country ? String(request.cf.country) : '';
     if (country && country !== 'XX' && country !== 'T1') stmts.push(bump('country', '', '', country));
     const vidRaw = clean(data.vid, 80);
@@ -115,7 +118,8 @@ async function handlePost(context) {
     }
   } else if (data.type === 'click') {
     const ALLOWED_KINDS = new Set(['guide', 'google-maps', 'instagram', 'external',
-      'free-this-week', 'language-home', 'internal', 'anchor', 'affiliate', 'share']);
+      'free-this-week', 'language-home', 'internal', 'anchor', 'affiliate',
+      'affiliate-airalo', 'affiliate-klook', 'share']);
     const kind = ALLOWED_KINDS.has(data.kind) ? data.kind : 'internal';
     const target = clean(data.target, 200).replace(/[\u0000-\u001f\u007f]/g, '');
     stmts.push(bump('click:' + kind, path, lang, target));

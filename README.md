@@ -103,7 +103,8 @@ Every push to the main branch redeploys automatically.
 - Page: `/admin/` (noindex, excluded from sitemap and robots).
 - Collector: `assets/analytics.js` on every page → `functions/api/collect.js`
   → D1 counters (pageviews, visits, unique visitors per day, clicks by kind,
-  referrer host, country). No cookies, no IP storage.
+  referrer host, country, UTM source/medium, affiliate clicks split
+  by Airalo/Klook). No cookies, no IP storage.
 - Dashboard data: `functions/api/stats.js`, password checked server-side.
 - One-time Cloudflare setup (dashboard):
   1. Storage & Databases → D1 → Create database `budgetkoreatravel-stats`.
@@ -131,7 +132,11 @@ Every push to the main branch redeploys automatically.
   end date in the `.free-banner` link right below the hero. The banner
   intentionally shows a date (e.g. "soonest ends Dec 27"), not a D-day
   count, so it cannot go stale between refreshes — but the count/date
-  still need updating each week. The banner also has a hidden
+  still need updating each week. Wrap the deadline text in
+  `<span data-banner-deadline="YYYY-MM-DD">` (the soonest end date):
+  app.js hides that span once the date passes, so a stale deadline
+  never shows between refreshes — update the attribute with the text.
+  The banner also has a hidden
   `.banner-today` span ("Today (Wed): palaces free") that `app.js`
   reveals on Wednesdays (Seoul time) — keep it in every language.
 - **Event card date attributes drive the Today/D-day logic** in

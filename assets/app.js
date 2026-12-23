@@ -72,6 +72,14 @@
   }
   var today=seoulToday();
 
+  /* Main banner: hide the "soonest ends ..." note once that date has
+     passed (Seoul time), so it never shows a stale deadline between
+     weekly refreshes. Date lives in data-banner-deadline. */
+  var bd=document.querySelectorAll('[data-banner-deadline]');
+  for(var d=0;d<bd.length;d++){
+    if(bd[d].getAttribute('data-banner-deadline')<today.iso)bd[d].hidden=true;
+  }
+
   /* Main banner: Wednesday palace-free note. */
   if(today.weekday==='Wed'){
     var bt=document.querySelectorAll('[data-banner-today]');
