@@ -36,6 +36,25 @@ export async function onRequestPost(context) {
   const from = seoulDateOffset(days - 1);
   const db = env.DB;
 
+  // Tables may not exist yet if no collect event has arrived; create them
+  // (same definitions as collect.js) so aggregates return zeros, not a 500.
+  await db.batch([
+    db.prepare(`CREATE TABLE IF NOT EXISTS counters (
+      date TEXT NOT NULL,
+      kind TEXT NOT NULL,
+      path TEXT NOT NULL DEFAULT '',
+      lang TEXT NOT NULL DEFAULT '',
+      target TEXT NOT NULL DEFAULT '',
+      count INTEGER NOT NULL DEFAULT 0,
+      PRIMARY KEY (date, kind, path, lang, target)
+    )`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS visitors (
+      date TEXT NOT NULL,
+      vhash TEXT NOT NULL,
+      PRIMARY KEY (date, vhash)
+    )`),
+  ]);
+
   const q = async (sql, ...binds) => (await db.prepare(sql).bind(...binds).all()).results || [];
 
   const [totals, uniques, daily, byLang, topPages, clickKinds, clickTargets, refs, countries] =
