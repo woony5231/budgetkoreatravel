@@ -48,7 +48,7 @@ h2{font-size:clamp(1.6rem,4vw,2.2rem);color:var(--navy);font-weight:900;margin-b
 .insta a.btn{display:inline-block;margin-top:16px;background:var(--navy);color:#fff;text-decoration:none;font-weight:800;padding:13px 30px;border-radius:999px}
 footer{border-top:1px solid var(--line);padding:30px 0 44px;color:var(--muted);font-size:.9rem}
 footer .wrap{display:flex;flex-wrap:wrap;gap:10px 30px;justify-content:space-between}
-@media(max-width:640px){.nav nav{display:none}.hero{padding:40px 0 32px}section{padding:32px 0}}
+@media(max-width:640px){.nav{gap:8px 12px}.langs{margin-left:auto}.nav nav{order:3;width:100%;margin-left:0;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:4px}.nav nav::-webkit-scrollbar{display:none}.nav nav a{white-space:nowrap}.hero{padding:40px 0 32px}section{padding:32px 0}}
 .quick{padding:8px 0 0}
 .quick-box{background:#fff;border:2px solid var(--navy);border-radius:20px;padding:28px;box-shadow:6px 6px 0 var(--yellow)}
 .quick-box h2{font-size:clamp(1.3rem,3vw,1.7rem)}
@@ -121,3 +121,14 @@ tr.sum td{font-weight:900;color:var(--navy);background:#FFF3D6}
 .aff-box{background:#fff;border:2px solid var(--yellow);border-radius:16px;padding:18px 20px 10px;margin:20px 0;text-align:center}
 .aff-btn{display:inline-block;background:var(--red);color:#fff;text-decoration:none;font-weight:800;padding:12px 22px;border-radius:999px;margin:0 6px 10px}
 .aff-btn:hover{background:var(--navy)}
+
+/* hero CTAs, price chip, free-this-week banner */
+.cta-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:26px}
+.cta-row .cta{margin-top:0}
+.cta.secondary{background:#fff;color:var(--navy);border:2px solid var(--navy);padding:12px 26px}
+.cta.secondary:hover{background:var(--yellow);color:var(--navy)}
+.price-chip{display:inline-block;margin-top:16px;background:#FFF3D6;border:1px solid var(--yellow);color:var(--navy);font-weight:800;font-size:.9rem;border-radius:999px;padding:6px 16px}
+.free-banner{display:flex;align-items:center;gap:12px;background:var(--navy);color:#fff;text-decoration:none;border-radius:16px;padding:16px 20px;margin:0 0 8px;font-size:1rem}
+.free-banner:hover{background:var(--red)}
+.free-banner .free-badge{flex:none}
+.free-banner-arrow{margin-left:auto;font-weight:900;font-size:1.2rem}

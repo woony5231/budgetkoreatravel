@@ -37,8 +37,39 @@ async function sha256(text) {
 
 const clean = (v, max) => String(v == null ? '' : v).slice(0, max);
 
-export async function onRequestPost(context) {
+const ALLOWED_HOSTS = new Set([
+  'budgetkoreatravel.com',
+  'www.budgetkoreatravel.com',
+  'budgetkoreatravel.pages.dev',
+]);
+
+function isAllowedOrigin(request) {
+  // Browsers always send Origin on POST (fetch/sendBeacon), even same-origin.
+  // Fall back to Referer if Origin is absent; reject when both are missing
+  // or point elsewhere, so scripts cannot inject fake stats from off-site.
+  const raw = request.headers.get('Origin') || request.headers.get('Referer') || '';
+  if (!raw) return false;
+  try {
+    const host = new URL(raw).hostname;
+    return ALLOWED_HOSTS.has(host) || host.endsWith('.budgetkoreatravel.pages.dev');
+  } catch {
+    return false;
+  }
+}
+
+export async function onRequest(context) {
+  if (context.request.method !== 'POST') {
+    return Response.json({ ok: false, error: 'method_not_allowed' },
+      { status: 405, headers: { Allow: 'POST' } });
+  }
+  return handlePost(context);
+}
+
+async function handlePost(context) {
   const { request, env } = context;
+  if (!isAllowedOrigin(request)) {
+    return Response.json({ ok: false, error: 'forbidden_origin' }, { status: 403 });
+  }
   if (!env.DB) {
     return Response.json({ ok: false, error: 'db_not_bound' }, { status: 503 });
   }

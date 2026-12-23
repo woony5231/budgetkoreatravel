@@ -14,7 +14,15 @@ function timingSafeEqual(a, b) {
   return diff === 0;
 }
 
-export async function onRequestPost(context) {
+export async function onRequest(context) {
+  if (context.request.method !== 'POST') {
+    return Response.json({ ok: false, error: 'method_not_allowed' },
+      { status: 405, headers: { Allow: 'POST' } });
+  }
+  return handlePost(context);
+}
+
+async function handlePost(context) {
   const { request, env } = context;
   if (!env.ADMIN_PASSWORD) {
     return Response.json({ ok: false, error: 'password_not_set' }, { status: 503 });
@@ -29,6 +37,8 @@ export async function onRequestPost(context) {
     return Response.json({ ok: false, error: 'bad_json' }, { status: 400 });
   }
   if (!timingSafeEqual(String(data.password || ''), String(env.ADMIN_PASSWORD))) {
+    // Small delay slows down password guessing against this endpoint.
+    await new Promise((resolve) => setTimeout(resolve, 500));
     return Response.json({ ok: false, error: 'wrong_password' }, { status: 401 });
   }
 

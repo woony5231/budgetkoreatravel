@@ -74,3 +74,13 @@ Every push to the main branch redeploys automatically.
   4. Redeploy (Deployments → Retry deployment) so bindings take effect.
   5. Optional: project → Metrics → Web Analytics → Enable for Cloudflare's
      own visitor/country/referrer stats.
+
+## Weekly Free This Week refresh checklist
+
+- Update every language's `free-this-week/index.html` (same items/order).
+- **Also update the Free This Week banner on every language homepage**
+  (`index.html`, `ko/index.html`, ...): the item count and the soonest
+  end date in the `.free-banner` link right below the hero. The banner
+  intentionally shows a date (e.g. "soonest ends Dec 27"), not a D-day
+  count, so it cannot go stale between refreshes — but the count/date
+  still need updating each week.
