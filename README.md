@@ -55,3 +55,20 @@ Every push to the main branch redeploys automatically.
   Easygoing ₩120,000 per day including stay, food and local transport.
   The rates are the `<option value="...">` numbers in each page's calculator.
 - No AI-looking images. Use typography/shapes or real photos only.
+
+## Admin stats (/admin/)
+
+- Page: `/admin/` (noindex, excluded from sitemap and robots).
+- Collector: `assets/analytics.js` on every page → `functions/api/collect.js`
+  → D1 counters (pageviews, visits, unique visitors per day, clicks by kind,
+  referrer host, country). No cookies, no IP storage.
+- Dashboard data: `functions/api/stats.js`, password checked server-side.
+- One-time Cloudflare setup (dashboard):
+  1. Storage & Databases → D1 → Create database `budgetkoreatravel-stats`.
+  2. Workers & Pages → budgetkoreatravel → Settings → Bindings → Add →
+     D1 database, variable name `DB`, select the database (Production).
+  3. Settings → Variables and Secrets → Add `ADMIN_PASSWORD` (encrypt,
+     Production). Never commit the password to this repo.
+  4. Redeploy (Deployments → Retry deployment) so bindings take effect.
+  5. Optional: project → Metrics → Web Analytics → Enable for Cloudflare's
+     own visitor/country/referrer stats.

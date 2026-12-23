@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>관리자 통계 · Budget Korea Travel</title>
+<link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+<style>
+  :root{--navy:#102A43;--cream:#FAF6EB;--yellow:#FFC93C;--red:#D94841;--line:#e5ddc8;--muted:#6b7a8d}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,"Segoe UI","Malgun Gothic",sans-serif;background:var(--cream);color:var(--navy)}
+  .wrap{max-width:960px;margin:0 auto;padding:24px 16px 64px}
+  h1{font-size:22px;margin:8px 0 4px}
+  .sub{color:var(--muted);font-size:13px;margin:0 0 20px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+  .login{max-width:380px;margin:60px auto;text-align:center}
+  .login input{width:100%;padding:12px;font-size:16px;border:1px solid var(--line);border-radius:10px;margin:10px 0}
+  button{background:var(--navy);color:#fff;border:0;border-radius:10px;padding:11px 18px;font-size:15px;cursor:pointer}
+  button.ghost{background:#fff;color:var(--navy);border:1px solid var(--line)}
+  button.on{background:var(--yellow);color:var(--navy);font-weight:700}
+  .period{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 2px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+  .stat .n{font-size:30px;font-weight:800}
+  .stat .l{color:var(--muted);font-size:13px;margin-top:2px}
+  h2{font-size:16px;margin:4px 0 12px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  td,th{padding:7px 6px;border-bottom:1px solid #f0ead8;text-align:left;word-break:break-all}
+  td.num,th.num{text-align:right;white-space:nowrap;font-weight:700}
+  .bar-row{display:flex;align-items:center;gap:8px;font-size:12px;margin:3px 0}
+  .bar-row .d{width:86px;color:var(--muted);flex:none}
+  .bar{height:16px;background:var(--yellow);border-radius:4px;min-width:2px}
+  .bar.v{background:var(--navy)}
+  .err{background:#fdeceb;border:1px solid #f3c1bd;color:#8a2a24;border-radius:12px;padding:14px;font-size:14px;line-height:1.6}
+  .note{color:var(--muted);font-size:12.5px;line-height:1.7}
+  .hidden{display:none}
+  ol{line-height:1.9;font-size:14px;padding-left:20px}
+  code{background:#f4efdd;padding:1px 6px;border-radius:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="login" class="card login">
+    <h1>관리자 통계</h1>
+    <p class="sub">Budget Korea Travel 접속자·클릭 통계</p>
+    <input id="pw" type="password" placeholder="관리자 비밀번호" autocomplete="current-password">
+    <button id="go" style="width:100%">통계 보기</button>
+    <p id="login-err" class="sub" style="color:var(--red);margin-top:12px"></p>
+  </div>
+
+  <div id="dash" class="hidden">
+    <h1>관리자 통계</h1>
+    <p class="sub" id="range"></p>
+    <div class="period">
+      <button data-days="1" class="ghost">오늘</button>
+      <button data-days="7" class="ghost on">최근 7일</button>
+      <button data-days="30" class="ghost">최근 30일</button>
+      <button data-days="90" class="ghost">최근 90일</button>
+    </div>
+    <div class="grid" style="margin-top:14px">
+      <div class="stat"><div class="n" id="s-visits">-</div><div class="l">방문 (세션)</div></div>
+      <div class="stat"><div class="n" id="s-unique">-</div><div class="l">고유 방문자 (일별 합산)</div></div>
+      <div class="stat"><div class="n" id="s-pv">-</div><div class="l">페이지뷰</div></div>
+      <div class="stat"><div class="n" id="s-clicks">-</div><div class="l">링크 클릭</div></div>
+    </div>
+    <div class="card"><h2>일별 추이 (노랑=페이지뷰, 남색=방문)</h2><div id="daily"></div></div>
+    <div class="card"><h2>언어별 페이지뷰</h2><div id="lang"></div></div>
+    <div class="card"><h2>인기 페이지</h2><div id="pages"></div></div>
+    <div class="card"><h2>클릭 종류별</h2><div id="ckinds"></div></div>
+    <div class="card"><h2>많이 클릭한 대상</h2><div id="ctargets"></div></div>
+    <div class="card"><h2>유입 경로 (어디서 왔나)</h2><div id="refs"></div></div>
+    <div class="card"><h2>접속 국가</h2><div id="countries"></div></div>
+    <p class="note">쿠키·IP를 저장하지 않는 자체 집계입니다. 고유 방문자는 브라우저 익명 ID를 날짜별로 해시해 세므로, 같은 사람이 여러 날 오면 날마다 1명으로 셉니다. 광고 차단기를 쓰는 방문자는 집계에서 빠질 수 있습니다. 국가·유입은 Cloudflare Web Analytics에서도 함께 확인할 수 있습니다.</p>
+  </div>
+
+  <div id="setup" class="card hidden">
+    <h2>아직 설정이 끝나지 않았어요</h2>
+    <p id="setup-msg" class="err"></p>
+    <ol>
+      <li>Cloudflare 대시보드 → <b>Storage &amp; Databases → D1 → Create database</b>, 이름 <code>budgetkoreatravel-stats</code></li>
+      <li><b>Workers &amp; Pages → budgetkoreatravel → Settings → Bindings → Add → D1 database</b>, Variable name <code>DB</code>, 방금 만든 DB 선택 (Production)</li>
+      <li><b>Settings → Variables and Secrets → Add</b>, 이름 <code>ADMIN_PASSWORD</code>, 값은 전달받은 관리자 비밀번호, Encrypt 체크 (Production)</li>
+      <li><b>Deployments</b>에서 최신 배포를 다시 실행(Retry deployment)하거나 사이트를 한 번 더 배포</li>
+      <li>이 페이지를 새로고침해 비밀번호 입력</li>
+    </ol>
+    <p class="note">덧붙여 <b>Workers &amp; Pages → budgetkoreatravel → Metrics → Web Analytics → Enable</b> 을 켜면 Cloudflare 공식 통계(방문자·국가·유입)도 같이 쌓입니다.</p>
+  </div>
+</div>
+<script>
+(function(){
+  var pw = sessionStorage.getItem('bkt_admin_pw') || '';
+  var days = 7;
+  var KIND = {'click:guide':'가이드 글','click:google-maps':'구글지도','click:instagram':'인스타그램',
+    'click:external':'외부 링크','click:free-this-week':'Free This Week','click:language-home':'언어/홈 이동',
+    'click:internal':'사이트 내부','click:anchor':'페이지 내 이동'};
+  var LANG = {en:'영어',ko:'한국어',ja:'일본어','zh-cn':'중국어 간체','zh-tw':'중국어 번체',vi:'베트남어',th:'태국어'};
+  function el(id){return document.getElementById(id)}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function table(rows, labelFn){
+    if(!rows.length) return '<p class="note">아직 데이터가 없어요.</p>';
+    return '<table>'+rows.map(function(r){
+      return '<tr><td>'+esc(labelFn(r))+'</td><td class="num">'+r.total.toLocaleString()+'</td></tr>';
+    }).join('')+'</table>';
+  }
+  function load(){
+    fetch('/api/stats',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({password:pw,days:days})})
+    .then(function(r){return r.json().then(function(j){return{status:r.status,j:j}})})
+    .then(function(res){
+      var j=res.j;
+      if(res.status===401){ el('login-err').textContent='비밀번호가 맞지 않아요.'; sessionStorage.removeItem('bkt_admin_pw'); return; }
+      if(!j.ok){
+        el('login').classList.add('hidden'); el('dash').classList.add('hidden');
+        el('setup').classList.remove('hidden');
+        el('setup-msg').textContent = j.error==='db_not_bound'
+          ? '통계 데이터베이스(D1)가 아직 연결되지 않았어요. 아래 순서대로 한 번만 설정하면 됩니다.'
+          : j.error==='password_not_set'
+          ? '관리자 비밀번호(ADMIN_PASSWORD)가 아직 설정되지 않았어요. 아래 3번부터 진행해주세요.'
+          : '설정이 필요해요: '+j.error;
+        return;
+      }
+      sessionStorage.setItem('bkt_admin_pw',pw);
+      el('login').classList.add('hidden'); el('setup').classList.add('hidden');
+      el('dash').classList.remove('hidden');
+      el('range').textContent = j.from+' 부터 최근 '+j.days+'일 (한국 시간 기준)';
+      el('s-visits').textContent=j.summary.visits.toLocaleString();
+      el('s-unique').textContent=j.summary.uniqueVisitors.toLocaleString();
+      el('s-pv').textContent=j.summary.pageviews.toLocaleString();
+      el('s-clicks').textContent=j.summary.clicks.toLocaleString();
+      var max=Math.max(1,Math.max.apply(null,j.daily.map(function(d){return d.pageviews})));
+      el('daily').innerHTML=j.daily.map(function(d){
+        return '<div class="bar-row"><span class="d">'+d.date.slice(5)+'</span>'+
+          '<div class="bar" style="width:'+Math.round(d.pageviews/max*55)+'%"></div><span>'+d.pageviews+'</span>'+
+          '<div class="bar v" style="width:'+Math.round(d.visits/max*55)+'%"></div><span>'+d.visits+'</span>'+
+          '<span style="color:var(--muted)">클릭 '+d.clicks+'</span></div>';
+      }).join('');
+      el('lang').innerHTML=table(j.byLang,function(r){return LANG[r.lang]||r.lang});
+      el('pages').innerHTML=table(j.topPages,function(r){return r.path});
+      el('ckinds').innerHTML=table(j.clickKinds,function(r){return KIND[r.kind]||r.kind});
+      el('ctargets').innerHTML=table(j.clickTargets,function(r){return (KIND[r.kind]||r.kind)+' · '+r.target});
+      el('refs').innerHTML=table(j.refs,function(r){return r.target});
+      el('countries').innerHTML=table(j.countries,function(r){return r.target});
+    })
+    .catch(function(){ el('login-err').textContent='불러오지 못했어요. 잠시 뒤 다시 시도해주세요.'; });
+  }
+  el('go').addEventListener('click',function(){ pw=el('pw').value; load(); });
+  el('pw').addEventListener('keydown',function(e){ if(e.key==='Enter'){ pw=el('pw').value; load(); } });
+  document.querySelectorAll('.period button').forEach(function(b){
+    b.addEventListener('click',function(){
+      document.querySelectorAll('.period button').forEach(function(x){x.classList.remove('on')});
+      b.classList.add('on'); days=parseInt(b.dataset.days,10); load();
+    });
+  });
+  if(pw) load();
+})();
+</script>
+</body>
+</html>
