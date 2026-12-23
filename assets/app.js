@@ -40,6 +40,85 @@
     }
   }
 
+  /* Share buttons: Web Share API first, clipboard fallback. */
+  var shareBtns=document.querySelectorAll('[data-share]');
+  for(var s=0;s<shareBtns.length;s++)(function(btn){
+    btn.addEventListener('click',function(){
+      var url=location.href,title=document.title;
+      if(navigator.share){navigator.share({title:title,url:url}).catch(function(){});}
+      else if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(url).then(function(){
+          var old=btn.textContent;btn.textContent=btn.getAttribute('data-copied')||'Copied!';
+          setTimeout(function(){btn.textContent=old;},2000);
+        }).catch(function(){});
+      }
+    });
+  })(shareBtns[s]);
+
+  /* Today in Seoul (KST), regardless of visitor timezone. */
+  function seoulToday(){
+    try{
+      var parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit',weekday:'short'}).formatToParts(new Date());
+      var o={};parts.forEach(function(p){o[p.type]=p.value;});
+      return {iso:o.year+'-'+o.month+'-'+o.day,weekday:o.weekday};
+    }catch(e){
+      var d=new Date();
+      return {iso:d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2),
+              weekday:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()]};
+    }
+  }
+  function dayDiff(a,b){ /* b-a in days, ISO dates */
+    return Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/86400000);
+  }
+  var today=seoulToday();
+
+  /* Main banner: Wednesday palace-free note. */
+  if(today.weekday==='Wed'){
+    var bt=document.querySelectorAll('[data-banner-today]');
+    for(var b=0;b<bt.length;b++)bt[b].hidden=false;
+  }
+
+  /* Free This Week cards: Today badge + move to top, D-day recompute,
+     expired cards dimmed. Card dates live in data-dates / data-end
+     attributes — update them in the weekly refresh (see README). */
+  var cards=document.querySelectorAll('.event-card');
+  if(cards.length){
+    var holder=document.querySelector('[data-today-label]');
+    var todayLabel=holder?holder.getAttribute('data-today-label'):'TODAY';
+    var expiredLabel=holder?holder.getAttribute('data-expired-label'):'Ended';
+    var grid=cards[0].parentNode,todayCards=[],expiredCards=[];
+    cards.forEach(function(card){
+      var dates=(card.getAttribute('data-dates')||'').split(',').filter(Boolean);
+      var end=card.getAttribute('data-end')||'';
+      var weekday=card.getAttribute('data-weekday');
+      var isToday=dates.indexOf(today.iso)>=0||
+        (weekday==='3'&&today.weekday==='Wed');
+      var next=null;
+      dates.forEach(function(d){if(d>=today.iso&&(!next||d<next))next=d;});
+      if(!next&&end&&end>=today.iso)next=end;
+      var expired=!isToday&&!next&&(dates.length||end);
+      var badge=card.querySelector('.dday');
+      if(isToday){
+        card.classList.add('is-today');todayCards.push(card);
+        var tb=document.createElement('span');tb.className='today-badge';
+        tb.textContent=todayLabel;
+        if(badge){badge.parentNode.insertBefore(tb,badge.nextSibling);
+          badge.textContent=badge.textContent.replace(/·\s*D-\d+\s*$/,'').trim();}
+        else card.insertBefore(tb,card.firstChild);
+      }else if(expired){
+        card.classList.add('is-expired');expiredCards.push(card);
+        if(badge)badge.textContent=expiredLabel;
+      }else if(next&&badge){
+        var n=dayDiff(today.iso,next);
+        var base=badge.textContent.replace(/·\s*D-\d+\s*$/,'').trim();
+        badge.textContent=base+' · D-'+n;
+      }
+    });
+    /* Today first (original order), expired last. */
+    todayCards.slice().reverse().forEach(function(c){grid.insertBefore(c,grid.firstChild);});
+    expiredCards.forEach(function(c){grid.appendChild(c);});
+  }
+
   var days=document.getElementById('days'),style=document.getElementById('style'),
       city=document.getElementById('city'),total=document.getElementById('total'),
       per=document.getElementById('perday'),summary=document.getElementById('summary'),

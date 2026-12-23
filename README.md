@@ -100,4 +100,22 @@ Every push to the main branch redeploys automatically.
   end date in the `.free-banner` link right below the hero. The banner
   intentionally shows a date (e.g. "soonest ends Dec 27"), not a D-day
   count, so it cannot go stale between refreshes — but the count/date
-  still need updating each week.
+  still need updating each week. The banner also has a hidden
+  `.banner-today` span ("Today (Wed): palaces free") that `app.js`
+  reveals on Wednesdays (Seoul time) — keep it in every language.
+- **Event card date attributes drive the Today/D-day logic** in
+  `app.js`: each card is `<article class="card event-card" ...>` with
+  `data-dates="2026-12-23,2026-12-30"` (specific free dates) and/or
+  `data-end="2026-12-27"` (last day), plus `data-weekday="3"` for
+  every-Wednesday items. On the day itself the card gets a Today badge
+  and moves to the top; D-day counts are recomputed daily; expired
+  cards are dimmed and moved last. When refreshing items, update these
+  attributes in all 7 languages along with the visible text.
+- Affiliate boxes (`.aff-box`) appear twice per guide (after Quick
+  Answer and before Related), under the homepage calculator, and at
+  the bottom of Free This Week. Klook/Airalo links are Travelpayouts
+  `tpo.mx` links with `rel="noopener sponsored"`; button text is
+  contextual per guide. Pages without affiliate links must say so in
+  page scope ("This page has no affiliate links"), never site-wide
+  ("we don't take commissions yet") — About/Privacy disclose that the
+  site does earn commissions.
