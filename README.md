@@ -5,6 +5,8 @@ Instagram: [@budgetkoreatravel](https://www.instagram.com/budgetkoreatravel/)
 
 Pure HTML/CSS/JS — no build step, no dependencies.
 
+Live (temporary) URL: https://budgetkoreatravel.pages.dev/ — canonical/hreflang/sitemap currently point there until the custom domain `budgetkoreatravel.com` is purchased and connected; switch them back to the .com domain at that point.
+
 ## Structure
 
 ```
