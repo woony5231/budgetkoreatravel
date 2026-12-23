@@ -27,7 +27,30 @@ robots.txt
 
 Each language page is a real HTML file with its own `<title>`, meta description,
 canonical URL (`https://budgetkoreatravel.com/...`), hreflang tags and Open Graph tags,
-so search engines can index every language separately.
+so search engines can index every public language separately.
+
+## Korean pages (owner review only, since 2026-12-23)
+
+The site targets foreign visitors. Korean pages under `/ko/` exist only so
+the owner can review content in Korean — they are NOT for search indexing
+or public discovery:
+
+- Every `/ko/` page carries `<meta name="robots" content="noindex, nofollow">`.
+- `/ko/` URLs are excluded from `sitemap.xml`, and no page (including the
+  Korean pages themselves) lists `hreflang="ko"` alternates. Public
+  hreflang set = en, ja, zh-CN, zh-TW, vi, th + x-default.
+- The language switcher on public pages does not link to 한국어. Korean
+  pages keep the full switcher so the owner can jump to other languages.
+- `robots.txt` intentionally does NOT `Disallow: /ko/`: crawlers must be
+  able to fetch the pages to read the noindex tag and drop any existing
+  index entries. Blocking crawling could leave bare URLs indexed.
+- Korean content is still kept in sync (same guides, Free This Week,
+  banner, prices) — update `/ko/` with every other language. When adding
+  a page: create the Korean version with the noindex meta, but add only
+  the 6 public languages to the sitemap and hreflang set, and do not add
+  a 한국어 link to public pages' language switchers.
+- Owner access: open the Korean URL directly, e.g.
+  https://budgetkoreatravel.com/ko/ (same path pattern as English).
 
 ## Deploy on Cloudflare Pages
 
