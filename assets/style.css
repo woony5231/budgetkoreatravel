@@ -148,3 +148,5 @@ tr.sum td{font-weight:900;color:var(--navy);background:#FFF3D6}
 .event-card.is-today{border:3px solid var(--red)}
 .event-card.is-expired{opacity:.45;filter:grayscale(.6)}
 .banner-today{font-weight:800;color:var(--yellow)}
+.guide-links{margin-top:18px;font-weight:600}
+.guide-links a{color:var(--red)}
