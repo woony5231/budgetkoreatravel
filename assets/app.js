@@ -161,5 +161,31 @@
       style.options[style.selectedIndex].text+(note?' \u00B7 '+note:'');
   }
   [days,style,city].forEach(function(el){el.addEventListener('input',calc);el.addEventListener('change',calc);});
+  /* Quick Answer tier cards are links to #calculator: clicking one
+     selects that travel style in the calculator and refreshes the
+     result before the browser scrolls there. The selected card is
+     kept in sync when the calculator style changes directly. */
+  var tierCards=document.querySelectorAll('a.tier[data-tier]');
+  function syncTierCards(){
+    tierCards.forEach(function(card){
+      var selected=card.getAttribute('data-tier')===style.value;
+      card.classList.toggle('is-selected',selected);
+      if(selected)card.setAttribute('aria-current','true');
+      else card.removeAttribute('aria-current');
+    });
+  }
+  tierCards.forEach(function(card){
+    card.addEventListener('click',function(){
+      style.value=card.getAttribute('data-tier');
+      calc();
+      syncTierCards();
+      /* Move keyboard/screen-reader focus to the style select so the
+         new selection is announced; the #calculator anchor still
+         handles scrolling. */
+      style.focus({preventScroll:true});
+    });
+  });
+  style.addEventListener('change',syncTierCards);
   calc();
+  syncTierCards();
 })();
