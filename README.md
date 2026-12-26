@@ -1,7 +1,7 @@
 # Budget Korea Travel
 
 Static multilingual website for foreign visitors who want to enjoy Korea travel cheaply.
-Instagram: [@budgetkoreatravel](https://www.instagram.com/budgetkoreatravel/)
+Instagram: [@budgetkorea.travel](https://www.instagram.com/budgetkorea.travel/)
 
 Pure HTML/CSS/JS — no build step, no dependencies.
 
