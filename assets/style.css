@@ -160,3 +160,20 @@ tr.sum td{font-weight:900;color:var(--navy);background:#FFF3D6}
 table,.price,.tier-price,.result .total,.fx,.fx-total,.price-chip,.dday,.today-badge{font-variant-numeric:tabular-nums}
 
 :focus-visible{outline:3px solid #D94841;outline-offset:2px}
+
+/* mobile sticky CTA bar (2026-12-26): Free This Week / guides / calculator.
+   Hidden on desktop; on mobile it slides in after scrolling (app.js adds
+   .is-visible) so it never covers the hero CTA. Labels reuse each
+   language's nav wording. Clicks are counted as cta-* in analytics. */
+.mobile-cta{display:none}
+.share-btn-end{margin-left:10px}
+@media(max-width:720px){
+  .mobile-cta{display:flex;gap:8px;position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:20;background:var(--navy);border-radius:999px;padding:6px;box-shadow:0 8px 24px rgba(16,42,67,.35);transform:translateY(160%);transition:transform .25s ease}
+  .mobile-cta.is-visible{transform:translateY(0)}
+  .mobile-cta a{flex:1;display:flex;align-items:center;justify-content:center;min-height:48px;padding:8px 10px;border-radius:999px;background:#fff;color:var(--navy);text-decoration:none;font-weight:800;font-size:.95rem;text-align:center;line-height:1.25}
+  .mobile-cta a.mobile-cta-primary{background:var(--yellow)}
+  .mobile-cta a:active{background:var(--red);color:#fff}
+  body:has(.mobile-cta){padding-bottom:84px}
+  .share-btn-end{margin:12px 0 0}
+}
+@media(prefers-reduced-motion:reduce){.mobile-cta{transition:none}}

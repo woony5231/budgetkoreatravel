@@ -55,6 +55,8 @@
 
     document.addEventListener('click', function (ev) {
       try {
+        var shareBtn = ev.target && ev.target.closest ? ev.target.closest('[data-share]') : null;
+        if (shareBtn) { send({ type: 'click', kind: 'share', target: location.pathname }); return; }
         var a = ev.target && ev.target.closest ? ev.target.closest('a[href]') : null;
         if (!a) return;
         var href = a.getAttribute('href') || '';
@@ -84,6 +86,14 @@
           else if (/free-this-week/.test(p)) kind = 'free-this-week';
           else if (/^\/(ko|ja|zh-cn|zh-tw|vi|th)?\/?$/.test(p)) kind = 'language-home';
           target = p;
+        }
+        /* Mobile sticky CTA bar clicks get their own kinds so the bar's
+           effect can be measured separately from nav/related links. */
+        if (a.closest && a.closest('.mobile-cta')) {
+          if (/free-this-week/.test(href)) kind = 'cta-free';
+          else if (/#calculator/.test(href)) kind = 'cta-calculator';
+          else if (/\/guides\//.test(href)) kind = 'cta-guide';
+          target = href.split('?')[0];
         }
         send({ type: 'click', kind: kind, target: target });
       } catch (e) { /* ignore */ }

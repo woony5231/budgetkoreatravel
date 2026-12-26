@@ -55,6 +55,17 @@
     });
   })(shareBtns[s]);
 
+  /* Mobile sticky CTA bar: slide in once the reader has scrolled past
+     the hero/top share box, so it never duplicates the first screen. */
+  var mobileCta=document.querySelector('.mobile-cta');
+  if(mobileCta){
+    var onScroll=function(){
+      mobileCta.classList.toggle('is-visible',window.scrollY>480);
+    };
+    window.addEventListener('scroll',onScroll,{passive:true});
+    onScroll();
+  }
+
   /* Today in Seoul (KST), regardless of visitor timezone. */
   function seoulToday(){
     try{

@@ -119,7 +119,8 @@ async function handlePost(context) {
   } else if (data.type === 'click') {
     const ALLOWED_KINDS = new Set(['guide', 'google-maps', 'instagram', 'external',
       'free-this-week', 'language-home', 'internal', 'anchor', 'affiliate',
-      'affiliate-airalo', 'affiliate-klook', 'affiliate-aviasales', 'pinterest', 'share']);
+      'affiliate-airalo', 'affiliate-klook', 'affiliate-aviasales', 'pinterest', 'share',
+      'cta-free', 'cta-guide', 'cta-calculator']);
     const kind = ALLOWED_KINDS.has(data.kind) ? data.kind : 'internal';
     const target = clean(data.target, 200).replace(/[\u0000-\u001f\u007f<>"'`]/g, '');
     stmts.push(bump('click:' + kind, path, lang, target));

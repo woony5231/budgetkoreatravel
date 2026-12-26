@@ -197,3 +197,23 @@ Every push to the main branch redeploys automatically.
   lives in `assets/style.css` body; new pages must copy the three
   font `<link>` lines for their language before the style.css link.
   Admin page uses Noto Sans + KR. Prices/tables use tabular numbers.
+
+## Mobile CTA bar, end share, related cards (2026-12-26)
+
+- Every home/hub/Free This Week/guide page (26 per language, incl. `/ko/`)
+  ends with a `.mobile-cta` bar: mobile-only (≤720px), slides in after
+  480px of scroll (`assets/app.js`), two buttons reusing that language's
+  nav labels — guides/home: Free This Week + Guides; hub: Free + Budget
+  calculator; Free This Week: Guides + Budget calculator. Keep it when
+  regenerating pages; new guides get the same bar and `/ko/` parity.
+  Clicks count separately as `cta-free`/`cta-guide`/`cta-calculator`
+  (analytics.js + collect.js allowlist), and share-button clicks as
+  `share` — check these in /admin/ before judging the bar.
+- A second share button (`.share-btn-end`, same localized label) sits in
+  the bottom Instagram box, next to the follow button.
+- Related-card rule: a card is either `<a class="card" href="X">` with
+  X's own title/description and no inner link, or `<article class="card">`
+  with an inner "Read the guide" link. Never mix them — 49 cards once
+  wrapped the cost guide in another guide's link. Weakest-linked guides
+  (movie locations, convenience store, meals, free things, KTX) got
+  proper related cards copied from existing localized cards.
