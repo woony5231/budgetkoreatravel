@@ -207,3 +207,11 @@ table,.price,.tier-price,.result .total,.fx,.fx-total,.price-chip,.dday,.today-b
 .filter-chip.is-active{background:var(--navy);color:#fff}
 .guide-list .card[hidden]{display:none}
 @media(max-width:640px){.intent-grid{grid-template-columns:1fr 1fr;gap:10px}.intent-tile{min-height:160px}.intent-title{font-size:1.05rem;bottom:52px}.intent-desc{font-size:.82rem}}
+
+/* Editorial polish (2026-12-26): serif display headings, card hover, a11y */
+h1,h2,.hero h1{font-family:"Playfair Display","Noto Sans",serif;letter-spacing:-.01em}
+.card{transition:transform .15s ease,box-shadow .15s ease}
+a.card:hover,.card:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(16,42,67,.10)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px;border-radius:4px}
+::selection{background:var(--yellow);color:var(--navy)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
