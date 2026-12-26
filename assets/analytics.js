@@ -55,6 +55,8 @@
 
     document.addEventListener('click', function (ev) {
       try {
+        var tracked = ev.target && ev.target.closest ? ev.target.closest('[data-track]') : null;
+        if (tracked) { send({ type: 'click', kind: tracked.getAttribute('data-track'), target: tracked.getAttribute('data-track-target') || location.pathname }); return; }
         var shareBtn = ev.target && ev.target.closest ? ev.target.closest('[data-share]') : null;
         if (shareBtn) { send({ type: 'click', kind: 'share', target: location.pathname }); return; }
         var a = ev.target && ev.target.closest ? ev.target.closest('a[href]') : null;

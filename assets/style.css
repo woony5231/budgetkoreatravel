@@ -177,3 +177,14 @@ table,.price,.tier-price,.result .total,.fx,.fx-total,.price-chip,.dday,.today-b
   .share-btn-end{margin:12px 0 0}
 }
 @media(prefers-reduced-motion:reduce){.mobile-cta{transition:none}}
+
+/* language suggestion banner + calculator share (2026-12-26).
+   Banner is injected by app.js below the header only when the browser
+   language is a public language different from the page's; it is not
+   sticky and scrolls away. Calculator share sits under the result. */
+.lang-banner{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 14px;background:var(--yellow);color:var(--navy);font-weight:700;padding:8px 16px;text-align:center}
+.lang-banner a{background:#fff;color:var(--navy);font-weight:900;text-decoration:none;border-radius:999px;padding:5px 16px}
+.lang-banner a:hover{background:var(--red);color:#fff}
+.lang-banner-close{background:none;border:0;font:inherit;font-size:1.25rem;line-height:1;color:var(--navy);cursor:pointer;min-width:36px;min-height:36px;padding:4px 8px}
+.calc-share-btn{margin-top:16px;background:var(--yellow);color:var(--navy)}
+.calc-share-btn:hover{background:var(--red);color:#fff}

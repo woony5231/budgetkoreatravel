@@ -66,6 +66,98 @@
     onScroll();
   }
 
+  /* Language suggestion banner (2026-12-26): many visitors land on the
+     English page from Instagram/Pinterest/search even though the site
+     has their language. If the browser's first mappable language is a
+     public language different from this page's, offer the same page in
+     that language (guide slugs are identical across languages).
+     Korean is owner-review only: it is never suggested, a Korean-first
+     browser gets no banner, and /ko/ pages never show one. Dismissal is
+     remembered in localStorage only (nothing is sent anywhere).
+     Clicks count as lang-suggest / lang-dismiss in analytics. */
+  (function(){
+    var PUBLIC_LANGS=['en','ja','zh-cn','zh-tw','vi','th'];
+    if(lang==='ko'||PUBLIC_LANGS.indexOf(lang)<0)return;
+    function mapBrowserLang(tag){
+      tag=String(tag||'').toLowerCase();
+      if(tag.indexOf('ko')===0)return 'ko';
+      if(tag.indexOf('zh')===0)
+        return /(^|-)(tw|hk|mo|hant)(-|$)/.test(tag)?'zh-tw':'zh-cn';
+      var primary=tag.split('-')[0];
+      return PUBLIC_LANGS.indexOf(primary)>=0?primary:null;
+    }
+    var suggested=null;
+    var browserLangs=(navigator.languages&&navigator.languages.length)?
+      navigator.languages:[navigator.language];
+    for(var i=0;i<browserLangs.length;i++){
+      var mapped=mapBrowserLang(browserLangs[i]);
+      if(mapped==='ko')return;
+      if(mapped){suggested=mapped;break;}
+    }
+    if(!suggested||suggested===lang)return;
+    try{if(localStorage.getItem('bkt_lang_dismissed')===suggested)return;}catch(e){}
+    var TEXT={
+      'en':{msg:'This page is also available in English.',action:'View in English',close:'Close',label:'Language suggestion'},
+      'ja':{msg:'このページは日本語でも読めます。',action:'日本語で読む',close:'閉じる',label:'言語の提案'},
+      'zh-cn':{msg:'此页面也有简体中文版。',action:'用简体中文查看',close:'关闭',label:'语言建议'},
+      'zh-tw':{msg:'此頁面也有繁體中文版。',action:'用繁體中文查看',close:'關閉',label:'語言建議'},
+      'vi':{msg:'Trang này cũng có bản tiếng Việt.',action:'Xem bằng tiếng Việt',close:'Đóng',label:'Gợi ý ngôn ngữ'},
+      'th':{msg:'หน้านี้มีเวอร์ชันภาษาไทยด้วย',action:'ดูเป็นภาษาไทย',close:'ปิด',label:'แนะนำภาษา'}
+    };
+    var t=TEXT[suggested];
+    if(!t)return;
+    var path=location.pathname;
+    var prefix=lang==='en'?'':'/'+lang;
+    var rest=path;
+    if(prefix&&path===prefix)rest='/';
+    else if(prefix&&path.indexOf(prefix+'/')===0)rest=path.slice(prefix.length);
+    if(rest.charAt(0)!=='/')rest='/'+rest;
+    var target=(suggested==='en'?'':'/'+suggested)+rest;
+    /* Keep calculator state across the switch; drop campaign tags so a
+       language switch is not counted as a new campaign arrival. */
+    try{
+      var q=new URLSearchParams(location.search),keep=new URLSearchParams();
+      ['days','style','city'].forEach(function(k){
+        if(q.get(k))keep.set(k,q.get(k));
+      });
+      var qs=keep.toString();
+      if(qs)target+='?'+qs;
+    }catch(e){}
+    target+=location.hash||'';
+    var banner=document.createElement('div');
+    banner.className='lang-banner';
+    banner.setAttribute('role','region');
+    banner.setAttribute('aria-label',t.label);
+    banner.lang=suggested;
+    var msg=document.createElement('span');
+    msg.textContent=t.msg;
+    var link=document.createElement('a');
+    link.href=target;
+    link.textContent=t.action;
+    link.setAttribute('hreflang',suggested);
+    link.setAttribute('data-track','lang-suggest');
+    link.setAttribute('data-track-target',suggested);
+    var close=document.createElement('button');
+    close.type='button';
+    close.className='lang-banner-close';
+    close.textContent='\u00D7';
+    close.setAttribute('aria-label',t.close);
+    close.setAttribute('data-track','lang-dismiss');
+    close.setAttribute('data-track-target',suggested);
+    close.addEventListener('click',function(){
+      try{localStorage.setItem('bkt_lang_dismissed',suggested);}catch(e){}
+      if(banner.parentNode)banner.parentNode.removeChild(banner);
+    });
+    banner.appendChild(msg);
+    banner.appendChild(link);
+    banner.appendChild(close);
+    var header=document.querySelector('header');
+    if(header&&header.parentNode)
+      header.parentNode.insertBefore(banner,header.nextSibling);
+    else if(document.body)
+      document.body.insertBefore(banner,document.body.firstChild);
+  })();
+
   /* Today in Seoul (KST), regardless of visitor timezone. */
   function seoulToday(){
     try{
@@ -157,6 +249,40 @@
     'vi':{busan:'Busan rẻ hơn ~10%/ngày (ước tính)',both:'gồm KTX khứ hồi \u20A9108,800'},
     'th':{busan:'ปูซานถูกกว่า ~10%/วัน (ประมาณ)',both:'รวม KTX ไป-กลับ \u20A9108,800'}
   };
+  /* Calculator state in the URL (2026-12-26): ?days=&style=&city=
+     restores a shared budget, so a link sent to a friend opens on the
+     same result instead of the defaults. Values are validated against
+     the real options; anything else falls back to the defaults.
+     Changing the calculator updates the URL in place (replaceState),
+     so even the generic share buttons carry the current budget. */
+  function validOption(select,value){
+    if(!value)return false;
+    for(var i=0;i<select.options.length;i++)
+      if(select.options[i].value===value)return true;
+    return false;
+  }
+  try{
+    var calcParams=new URLSearchParams(location.search);
+    var paramDays=parseInt(calcParams.get('days'),10);
+    if(paramDays>=1&&paramDays<=60)days.value=paramDays;
+    if(validOption(style,calcParams.get('style')))
+      style.value=calcParams.get('style');
+    if(validOption(city,calcParams.get('city')))
+      city.value=calcParams.get('city');
+  }catch(e){}
+  function clampedDays(){
+    return Math.max(1,Math.min(60,parseInt(days.value,10)||1));
+  }
+  function syncCalcUrl(){
+    try{
+      var url=new URL(location.href);
+      url.searchParams.set('days',clampedDays());
+      url.searchParams.set('style',style.value);
+      url.searchParams.set('city',city.value);
+      history.replaceState(null,'',
+        url.pathname+'?'+url.searchParams.toString()+url.hash);
+    }catch(e){}
+  }
   function calc(){
     var d=Math.max(1,Math.min(60,parseInt(days.value,10)||1));
     var rate=parseInt(style.value,10);
@@ -171,7 +297,11 @@
     summary.textContent=city.options[city.selectedIndex].text+' \u00B7 '+
       style.options[style.selectedIndex].text+(note?' \u00B7 '+note:'');
   }
-  [days,style,city].forEach(function(el){el.addEventListener('input',calc);el.addEventListener('change',calc);});
+  [days,style,city].forEach(function(el){
+    var onCalcInput=function(){calc();syncCalcUrl();};
+    el.addEventListener('input',onCalcInput);
+    el.addEventListener('change',onCalcInput);
+  });
   /* Quick Answer tier cards are links to #calculator: clicking one
      selects that travel style in the calculator and refreshes the
      result before the browser scrolls there. The selected card is
@@ -189,6 +319,7 @@
     card.addEventListener('click',function(){
       style.value=card.getAttribute('data-tier');
       calc();
+      syncCalcUrl();
       syncTierCards();
       /* Move keyboard/screen-reader focus to the style select so the
          new selection is announced; the #calculator anchor still
@@ -197,6 +328,52 @@
     });
   });
   style.addEventListener('change',syncTierCards);
+
+  /* "Share my budget" button inside the calculator: shares a link that
+     restores this exact result, tagged utm_source=share so arrivals
+     from shared budgets are counted separately in /admin/ (existing
+     UTM separation). Clicks count as calc-share in analytics. */
+  var CALC_SHARE={
+    'en':{label:'Share my budget',copied:'Link copied!'},
+    'ko':{label:'내 예산 공유하기',copied:'링크 복사됨!'},
+    'ja':{label:'予算を共有',copied:'リンクをコピーしました'},
+    'zh-cn':{label:'分享我的预算',copied:'链接已复制！'},
+    'zh-tw':{label:'分享我的預算',copied:'連結已複製！'},
+    'vi':{label:'Chia sẻ ngân sách của tôi',copied:'Đã sao chép liên kết!'},
+    'th':{label:'แชร์งบของฉัน',copied:'คัดลอกลิงก์แล้ว!'}
+  };
+  var calcBox=document.querySelector('.calc');
+  if(calcBox){
+    var shareText=CALC_SHARE[lang]||CALC_SHARE.en;
+    var calcShareBtn=document.createElement('button');
+    calcShareBtn.type='button';
+    calcShareBtn.className='share-btn calc-share-btn';
+    calcShareBtn.textContent=shareText.label;
+    calcShareBtn.setAttribute('data-track','calc-share');
+    calcShareBtn.setAttribute('data-track-target','calculator');
+    calcShareBtn.addEventListener('click',function(){
+      var url=location.origin+location.pathname+
+        '?days='+clampedDays()+
+        '&style='+encodeURIComponent(style.value)+
+        '&city='+encodeURIComponent(city.value)+
+        '&utm_source=share&utm_medium=calculator#calculator';
+      var text=summary.textContent+' = '+total.textContent;
+      if(navigator.share){
+        navigator.share({title:document.title,text:text,url:url})
+          .catch(function(){});
+      }else if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(url).then(function(){
+          var old=calcShareBtn.textContent;
+          calcShareBtn.textContent=shareText.copied;
+          setTimeout(function(){calcShareBtn.textContent=old;},2000);
+        }).catch(function(){});
+      }
+    });
+    var resultEl=calcBox.querySelector('.result');
+    if(resultEl&&resultEl.nextSibling)
+      calcBox.insertBefore(calcShareBtn,resultEl.nextSibling);
+    else calcBox.appendChild(calcShareBtn);
+  }
   calc();
   syncTierCards();
 })();

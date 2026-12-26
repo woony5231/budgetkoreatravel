@@ -217,3 +217,31 @@ Every push to the main branch redeploys automatically.
   wrapped the cost guide in another guide's link. Weakest-linked guides
   (movie locations, convenience store, meals, free things, KTX) got
   proper related cards copied from existing localized cards.
+
+## Language suggestion banner, calculator share link (2026-12-26)
+
+- `assets/app.js` injects a `.lang-banner` below the header when the
+  browser's first mappable language (`navigator.languages`) is a public
+  language (en/ja/zh-cn/zh-tw/vi/th) different from the page's, linking
+  to the same path in that language (slugs are identical across
+  languages; zh-TW/HK/MO/Hant map to zh-tw, other zh to zh-cn). Korean
+  is never suggested, a Korean-first browser gets no banner, and `/ko/`
+  pages never show one. Dismissal is remembered per suggested language
+  in `localStorage` (`bkt_lang_dismissed`) only — nothing is sent to a
+  server, no personal data is collected. Banner text is in the
+  suggested language. No HTML carries the banner, so regenerating
+  pages keeps it as long as they load `app.js`; About/Privacy/Copyright
+  pages do not load `app.js` and intentionally have no banner.
+- Homepage calculator state lives in the URL: `?days=&style=&city=`
+  (validated against the real options, days clamped 1–60) restores a
+  shared budget on load, and changing the calculator updates the URL
+  with `history.replaceState`, so the generic share buttons also carry
+  the current budget. The injected "Share my budget" button
+  (`.calc-share-btn`, localized in all 7 languages incl. `/ko/`) shares
+  that link plus `utm_source=share&utm_medium=calculator#calculator`,
+  so shared-budget arrivals are separable in /admin/ UTM stats.
+- Measurement: banner accept/dismiss and calculator-share clicks count
+  as `lang-suggest` / `lang-dismiss` / `calc-share` (analytics.js
+  `data-track` handling + collect.js allowlist), separate from UTM and
+  affiliate clicks. Check these in /admin/ before judging either
+  feature; `utm share/calculator` pageviews are the inflow they create.
