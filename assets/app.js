@@ -158,6 +158,57 @@
       document.body.insertBefore(banner,document.body.firstChild);
   })();
 
+  /* Homepage guide filter chips: narrow the guide list by topic.
+     Category is inferred from each card's guide slug, so card HTML
+     needs no data attributes. A card can belong to two topics. */
+  var filterChips=document.querySelectorAll('.filter-chip[data-filter]');
+  if(filterChips.length){
+    var GUIDE_CATS={
+      'how-much-does-korea-trip-cost':'money',
+      'cheap-flights-to-korea':'money transport',
+      'seoul-3-days-budget-itinerary':'places',
+      'incheon-airport-to-seoul-cheapest':'transport',
+      'tmoney-vs-climate-card':'transport money',
+      'where-to-stay-seoul-budget':'stay',
+      'seoul-5-days-budget-itinerary':'places',
+      'korean-meals-under-10000-won':'food money',
+      'korea-convenience-store-guide':'food money',
+      'korea-esim-vs-sim-card':'money',
+      'busan-2-days-budget-itinerary':'places',
+      'jeju-on-a-budget':'places',
+      'free-things-to-do-in-seoul':'free places',
+      'money-in-korea-exchange-tax-refund':'money',
+      'ktx-vs-bus-korea-rail-pass':'transport money',
+      'seoul-day-trips-budget':'places transport',
+      'seoul-neighborhoods-where-to-stay':'stay',
+      'dmz-tour-hanbok-rental-guide':'places',
+      'kpop-kdrama-places-seoul-budget':'places free',
+      'korean-movie-filming-locations-budget':'places free',
+      'korea-essential-apps-naver-map':'transport',
+      'late-arrival-luggage-jjimjilbang':'transport stay',
+      'jeonju-gyeongju-budget-guide':'places',
+      'free-this-week':'free'
+    };
+    var guideCards=document.querySelectorAll('.guide-list .card');
+    filterChips.forEach(function(chip){
+      chip.addEventListener('click',function(){
+        var f=chip.getAttribute('data-filter');
+        filterChips.forEach(function(c){
+          var on=c===chip;
+          c.classList.toggle('is-active',on);
+          c.setAttribute('aria-pressed',on?'true':'false');
+        });
+        guideCards.forEach(function(card){
+          var a=card.querySelector('a[href]');
+          var href=a?a.getAttribute('href'):'';
+          var slug=href.replace(/\/+$/,'').split('/').pop();
+          var cats=(GUIDE_CATS[slug]||'').split(' ');
+          card.hidden=!(f==='all'||cats.indexOf(f)>=0);
+        });
+      });
+    });
+  }
+
   /* Today in Seoul (KST), regardless of visitor timezone. */
   function seoulToday(){
     try{
