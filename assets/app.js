@@ -191,6 +191,8 @@
       'korea-winter-weather-what-to-wear':'money places',
       'best-time-to-visit-korea':'places money',
       'korea-k-eta-visa-guide':'money',
+      'solo-travel-korea':'money stay',
+      'seoul-1-day-itinerary':'places money',
       'free-this-week':'free'
     };
     var guideCards=document.querySelectorAll('.guide-list .card');
