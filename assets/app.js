@@ -189,6 +189,7 @@
       'jeonju-gyeongju-budget-guide':'places',
       'korea-cherry-blossom-2027':'places free',
       'korea-winter-weather-what-to-wear':'money places',
+      'best-time-to-visit-korea':'places money',
       'free-this-week':'free'
     };
     var guideCards=document.querySelectorAll('.guide-list .card');
