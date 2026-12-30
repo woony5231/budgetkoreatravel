@@ -91,8 +91,8 @@ Every push to the main branch redeploys automatically.
   `.fx-note` / hero `.note` lines in the 7 homepages and 7 cost guides
   (amounts ₩50,000/80,000/120,000/400,000; rounding USD/CNY 1, JPY/TWD/THB
   10, VND 1,000). Conversions are reference-only; say so wherever shown.
-- Last checked: 2026-12-23 (Finnhub): USD 1337.9, JPY 8.2775,
-  CNY 199.472, TWD 40.3565, VND 0.0513836, THB 39.1886.
+- Last checked: 2026-12-30 (Finnhub USD/KRW; ECB-based cross rates):
+  USD 1331.8, JPY 8.178, CNY 199.51, TWD 40.31, VND 0.05124, THB 39.18.
 - Daily budget styles (calculator): Backpacker ₩50,000 / Comfortable ₩80,000 /
   Easygoing ₩120,000 per day including stay, food and local transport.
   The rates are the `<option value="...">` numbers in each page's calculator.

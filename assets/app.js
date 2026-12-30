@@ -1,22 +1,22 @@
 (function(){
   /* Exchange rates: KRW per 1 unit of foreign currency.
-     Checked 2026-12-29 (Finnhub mid-market rates, 05:51 UTC).
+     Checked 2026-12-30 (Finnhub USD/KRW; ECB-based cross rates for JPY/CNY/TWD/VND/THB).
      Weekly refresh: update these numbers and FX_DATE only — every
      conversion on the site (calculator, tier prices, cost guide)
      is computed from here. Static fallback text in the HTML should
      be refreshed at the same time for no-JS visitors. */
-  var FX_DATE='2026-12-29';
-  var FX_RATES={USD:1328.85,JPY:8.168,CNY:199.105,TWD:40.1769,VND:0.0511923,THB:39.0121};
+  var FX_DATE='2026-12-30';
+  var FX_RATES={USD:1331.8,JPY:8.178,CNY:199.51,TWD:40.31,VND:0.05124,THB:39.18};
   var FX_ROUND={USD:1,JPY:10,CNY:1,TWD:10,VND:1000,THB:10};
   var FX_BY_LANG={'en':'USD','ko':'USD','ja':'JPY','zh-cn':'CNY','zh-tw':'TWD','vi':'VND','th':'THB'};
   var FX_NOTE={
-    'en':'at the Dec 29, 2026 exchange rate, for reference only',
-    'ko':'2026-12-29 환율 기준, 참고용',
-    'ja':'2026年12月29日の為替レートによる目安',
-    'zh-cn':'按2026年12月29日汇率，仅供参考',
-    'zh-tw':'依2026年12月29日匯率，僅供參考',
-    'vi':'theo tỷ giá 29/12/2026, chỉ để tham khảo',
-    'th':'ตามอัตราแลกเปลี่ยนวันที่ 29 ธ.ค. 2026 เพื่ออ้างอิงเท่านั้น'
+    'en':'at the Dec 30, 2026 exchange rate, for reference only',
+    'ko':'2026-12-30 환율 기준, 참고용',
+    'ja':'2026年12月30日の為替レートによる目安',
+    'zh-cn':'按2026年12月30日汇率，仅供参考',
+    'zh-tw':'依2026年12月30日匯率，僅供參考',
+    'vi':'theo tỷ giá 30/12/2026, chỉ để tham khảo',
+    'th':'ตามอัตราแลกเปลี่ยนวันที่ 30 ธ.ค. 2026 เพื่ออ้างอิงเท่านั้น'
   };
   var lang=(document.documentElement.lang||'en').toLowerCase();
   var cur=FX_BY_LANG[lang]||'USD';
