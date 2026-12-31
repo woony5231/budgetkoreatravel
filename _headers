@@ -13,3 +13,6 @@
 
 /assets/*
   Cache-Control: public, max-age=86400
+
+/assets/og/*
+  Cache-Control: public, max-age=2592000
