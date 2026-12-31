@@ -257,13 +257,28 @@
     var grid=cards[0].parentNode,todayCards=[],expiredCards=[];
     cards.forEach(function(card){
       var dates=(card.getAttribute('data-dates')||'').split(',').filter(Boolean);
+      var start=card.getAttribute('data-start')||'';
       var end=card.getAttribute('data-end')||'';
       var weekday=card.getAttribute('data-weekday');
+      /* Running today: a listed date, inside a start–end range, or a
+         recurring weekday (3 = Wednesday, e.g. free palace days). */
       var isToday=dates.indexOf(today.iso)>=0||
+        (start&&end&&start<=today.iso&&today.iso<=end)||
+        end===today.iso||
         (weekday==='3'&&today.weekday==='Wed');
       var next=null;
-      dates.forEach(function(d){if(d>=today.iso&&(!next||d<next))next=d;});
-      if(!next&&end&&end>=today.iso)next=end;
+      dates.forEach(function(d){if(d>today.iso&&(!next||d<next))next=d;});
+      /* Range not started yet: count down to its first day. */
+      if(!next&&start&&start>today.iso)next=start;
+      /* Recurring weekday: count down to its next occurrence, never
+         mark it expired between occurrences. */
+      if(!next&&weekday==='3'){
+        var wd=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(today.weekday);
+        var add=(3-wd+7)%7; if(add===0)add=7;
+        next=new Date(Date.parse(today.iso+'T00:00:00Z')+add*86400000)
+          .toISOString().slice(0,10);
+      }
+      if(!next&&end&&end>today.iso)next=end;
       var expired=!isToday&&!next&&(dates.length||end);
       var badge=card.querySelector('.dday');
       if(isToday){

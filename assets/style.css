@@ -229,3 +229,5 @@ a.card:hover,.card:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(1
 .kit-box .kit-title{font-family:"Playfair Display",serif;font-size:1.45rem;font-weight:800;color:var(--yellow);margin:0 0 4px}
 .kit-box .kit-sub{color:#D9E2EC;font-size:.95rem;margin:0 0 6px}
 .kit-box form{margin:0 auto}
+.kit-cta-top{text-align:center;margin:14px 0 4px}
+.kit-cta-top a{font-weight:700}
