@@ -119,7 +119,7 @@ async function handlePost(context) {
   } else if (data.type === 'click') {
     const ALLOWED_KINDS = new Set(['guide', 'google-maps', 'instagram', 'external',
       'free-this-week', 'language-home', 'internal', 'anchor', 'affiliate',
-      'affiliate-airalo', 'affiliate-klook', 'affiliate-aviasales', 'pinterest', 'share',
+      'affiliate-airalo', 'affiliate-klook', 'affiliate-aviasales', 'pinterest', 'share', 'kit',
       'cta-free', 'cta-guide', 'cta-calculator',
       'lang-suggest', 'lang-dismiss', 'calc-share']);
     const kind = ALLOWED_KINDS.has(data.kind) ? data.kind : 'internal';

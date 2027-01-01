@@ -87,7 +87,8 @@ async function handlePost(context) {
 
   const q = async (sql, ...binds) => (await db.prepare(sql).bind(...binds).all()).results || [];
 
-  const [totals, uniques, daily, byLang, topPages, clickKinds, clickTargets, refs, countries, utms] =
+  const from30 = seoulDateOffset(29);
+  const [totals, uniques, daily, byLang, topPages, clickKinds, clickTargets, refs, countries, utms, uniques30] =
     await Promise.all([
       q(`SELECT kind, SUM(count) AS total FROM counters
          WHERE date >= ?1 AND kind IN ('pageview','visit') GROUP BY kind`, from),
@@ -110,6 +111,7 @@ async function handlePost(context) {
          WHERE date >= ?1 AND kind = 'country' GROUP BY target ORDER BY total DESC LIMIT 15`, from),
       q(`SELECT target, SUM(count) AS total FROM counters
          WHERE date >= ?1 AND kind = 'utm' GROUP BY target ORDER BY total DESC LIMIT 15`, from),
+      q(`SELECT COUNT(*) AS total FROM visitors WHERE date >= ?1`, from30),
     ]);
 
   const totalOf = (kind) => (totals.find((r) => r.kind === kind) || {}).total || 0;
@@ -147,5 +149,10 @@ async function handlePost(context) {
     refs,
     countries,
     utms,
+    goal: {
+      targetMonthlyVisitors: 1000,
+      uniqueVisitors30d: (uniques30[0] || {}).total || 0,
+      from30,
+    },
   }, { headers: { 'Cache-Control': 'no-store' } });
 }

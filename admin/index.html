@@ -39,6 +39,8 @@
   .err{background:#fdeceb;border:1px solid #f3c1bd;color:#8a2a24;border-radius:12px;padding:14px;font-size:14px;line-height:1.6}
   .note{color:var(--muted);font-size:12.5px;line-height:1.7}
   .hidden{display:none}
+  .progress{height:18px;background:#f0ead8;border-radius:999px;overflow:hidden}
+  .progress>div{height:100%;background:var(--yellow);border-radius:999px;min-width:2px;transition:width .3s}
   ol{line-height:1.9;font-size:14px;padding-left:20px}
   code{background:#f4efdd;padding:1px 6px;border-radius:6px}
 </style>
@@ -67,6 +69,12 @@
       <div class="stat"><div class="n" id="s-unique">-</div><div class="l">고유 방문자 (일별 합산)</div></div>
       <div class="stat"><div class="n" id="s-pv">-</div><div class="l">페이지뷰</div></div>
       <div class="stat"><div class="n" id="s-clicks">-</div><div class="l">링크 클릭</div></div>
+      <div class="stat"><div class="n" id="s-affiliate">-</div><div class="l">제휴 클릭 (Airalo·Klook 등)</div></div>
+      <div class="stat"><div class="n" id="s-ctr">-</div><div class="l">페이지뷰 대비 클릭률</div></div>
+    </div>
+    <div class="card"><h2>월 방문자 1,000명 목표 (최근 30일 고유 방문자 일별 합산)</h2>
+      <div class="progress"><div id="goal-bar" style="width:0%"></div></div>
+      <p class="note" id="goal-text" style="margin:8px 0 0">-</p>
     </div>
     <div class="card"><h2>일별 추이 (노랑=페이지뷰, 남색=방문)</h2><div id="daily"></div></div>
     <div class="card"><h2>언어별 페이지뷰</h2><div id="lang"></div></div>
@@ -98,7 +106,7 @@
   var days = 7;
   var KIND = {'click:guide':'가이드 글','click:google-maps':'구글지도','click:instagram':'인스타그램',
     'click:external':'외부 링크','click:free-this-week':'Free This Week','click:language-home':'언어/홈 이동',
-    'click:internal':'사이트 내부','click:anchor':'페이지 내 이동','click:affiliate-airalo':'제휴 Airalo','click:affiliate-klook':'제휴 Klook','click:affiliate':'제휴 기타'};
+    'click:internal':'사이트 내부','click:anchor':'페이지 내 이동','click:affiliate-airalo':'제휴 Airalo','click:affiliate-klook':'제휴 Klook','click:affiliate-aviasales':'제휴 Aviasales','click:affiliate':'제휴 기타','click:kit':'Kit 체크리스트','click:pinterest':'Pinterest','click:share':'공유 버튼','click:cta-free':'모바일 CTA·무료행사','click:cta-guide':'모바일 CTA·가이드','click:cta-calculator':'모바일 CTA·계산기','click:lang-suggest':'언어 배너 수락','click:lang-dismiss':'언어 배너 닫기','click:calc-share':'예산 공유'};
   var LANG = {en:'영어',ko:'한국어',ja:'일본어','zh-cn':'중국어 간체','zh-tw':'중국어 번체',vi:'베트남어',th:'태국어'};
   function el(id){return document.getElementById(id)}
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -133,6 +141,18 @@
       el('s-unique').textContent=j.summary.uniqueVisitors.toLocaleString();
       el('s-pv').textContent=j.summary.pageviews.toLocaleString();
       el('s-clicks').textContent=j.summary.clicks.toLocaleString();
+      var aff=(j.clickKinds||[]).filter(function(r){return r.kind.indexOf('click:affiliate')===0})
+        .reduce(function(s,r){return s+r.total},0);
+      el('s-affiliate').textContent=aff.toLocaleString();
+      el('s-ctr').textContent=j.summary.pageviews
+        ? (j.summary.clicks/j.summary.pageviews*100).toFixed(1)+'%' : '-';
+      if(j.goal){
+        var pct=Math.min(100,Math.round(j.goal.uniqueVisitors30d/j.goal.targetMonthlyVisitors*100));
+        el('goal-bar').style.width=pct+'%';
+        el('goal-text').textContent=j.goal.uniqueVisitors30d.toLocaleString()+' / '+
+          j.goal.targetMonthlyVisitors.toLocaleString()+'명 ('+pct+'%) · '+j.goal.from30+
+          '부터 최근 30일 · 하루 평균 약 34명이면 달성 · 3개월 연속 달성 시 Travelpayouts 호텔 제휴 재검토 조건';
+      }
       var max=Math.max(1,Math.max.apply(null,j.daily.map(function(d){return d.pageviews})));
       el('daily').innerHTML=j.daily.map(function(d){
         return '<div class="bar-row"><span class="d">'+d.date.slice(5)+'</span>'+
