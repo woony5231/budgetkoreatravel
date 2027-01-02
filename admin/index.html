@@ -84,6 +84,20 @@
     <div class="card"><h2>유입 경로 (어디서 왔나)</h2><div id="refs"></div></div>
     <div class="card"><h2>UTM 유입 (인스타 소개 링크 등)</h2><div id="utms"></div></div>
     <div class="card"><h2>접속 국가</h2><div id="countries"></div></div>
+
+    <h1 style="margin-top:36px">운정 한바퀴 접속자</h1>
+    <p class="sub">play.budgetkoreatravel.com · 위 기간 선택이 그대로 적용됩니다</p>
+    <div class="grid">
+      <div class="stat"><div class="n" id="p-visits">-</div><div class="l">방문 (세션)</div></div>
+      <div class="stat"><div class="n" id="p-unique">-</div><div class="l">고유 방문자 (일별 합산)</div></div>
+      <div class="stat"><div class="n" id="p-pv">-</div><div class="l">페이지뷰 (게임 실행)</div></div>
+    </div>
+    <div class="card"><h2>일별 추이 (노랑=페이지뷰, 남색=방문)</h2><div id="p-daily"></div></div>
+    <div class="card"><h2>유입 경로 (어디서 왔나)</h2><div id="p-refs"></div></div>
+    <div class="card"><h2>UTM 유입 (인스타 소개 링크 등)</h2><div id="p-utms"></div></div>
+    <div class="card"><h2>접속 국가</h2><div id="p-countries"></div></div>
+    <p class="note">게임 페이지에 수집 스크립트(<code>play-analytics.js</code>)가 설치된 시점부터 집계되며, 그 이전 접속자는 소급되지 않습니다. Cloudflare Web Analytics의 play 숫자와는 집계 방식이 달라 조금 다를 수 있습니다.</p>
+
     <p class="note">쿠키·IP를 저장하지 않는 자체 집계입니다. 고유 방문자는 브라우저 익명 ID를 날짜별로 해시해 세므로, 같은 사람이 여러 날 오면 날마다 1명으로 셉니다. 광고 차단기를 쓰는 방문자는 집계에서 빠질 수 있습니다. 국가·유입은 Cloudflare Web Analytics에서도 함께 확인할 수 있습니다.</p>
   </div>
 
@@ -167,6 +181,19 @@
       el('refs').innerHTML=table(j.refs,function(r){return r.target});
       el('utms').innerHTML=table(j.utms||[],function(r){return r.target});
       el('countries').innerHTML=table(j.countries,function(r){return r.target});
+      var p=j.play||{summary:{visits:0,uniqueVisitors:0,pageviews:0},daily:[],refs:[],utms:[],countries:[]};
+      el('p-visits').textContent=p.summary.visits.toLocaleString();
+      el('p-unique').textContent=p.summary.uniqueVisitors.toLocaleString();
+      el('p-pv').textContent=p.summary.pageviews.toLocaleString();
+      var pmax=Math.max(1,Math.max.apply(null,p.daily.map(function(d){return d.pageviews}).concat([1])));
+      el('p-daily').innerHTML=p.daily.length?p.daily.map(function(d){
+        return '<div class="bar-row"><span class="d">'+d.date.slice(5)+'</span>'+
+          '<div class="bar" style="width:'+Math.round(d.pageviews/pmax*55)+'%"></div><span>'+d.pageviews+'</span>'+
+          '<div class="bar v" style="width:'+Math.round(d.visits/pmax*55)+'%"></div><span>'+d.visits+'</span></div>';
+      }).join(''):'<p class="note">아직 데이터가 없어요.</p>';
+      el('p-refs').innerHTML=table(p.refs||[],function(r){return r.target});
+      el('p-utms').innerHTML=table(p.utms||[],function(r){return r.target});
+      el('p-countries').innerHTML=table(p.countries||[],function(r){return r.target});
     })
     .catch(function(){ el('login-err').textContent='불러오지 못했어요. 잠시 뒤 다시 시도해주세요.'; });
   }

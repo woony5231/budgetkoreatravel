@@ -83,12 +83,18 @@ async function handlePost(context) {
       vhash TEXT NOT NULL,
       PRIMARY KEY (date, vhash)
     )`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS play_visitors (
+      date TEXT NOT NULL,
+      vhash TEXT NOT NULL,
+      PRIMARY KEY (date, vhash)
+    )`),
   ]);
 
   const q = async (sql, ...binds) => (await db.prepare(sql).bind(...binds).all()).results || [];
 
   const from30 = seoulDateOffset(29);
-  const [totals, uniques, daily, byLang, topPages, clickKinds, clickTargets, refs, countries, utms, uniques30] =
+  const [totals, uniques, daily, byLang, topPages, clickKinds, clickTargets, refs, countries, utms, uniques30,
+    playTotals, playUniques, playDaily, playRefs, playCountries, playUtms] =
     await Promise.all([
       q(`SELECT kind, SUM(count) AS total FROM counters
          WHERE date >= ?1 AND kind IN ('pageview','visit') GROUP BY kind`, from),
@@ -112,6 +118,19 @@ async function handlePost(context) {
       q(`SELECT target, SUM(count) AS total FROM counters
          WHERE date >= ?1 AND kind = 'utm' GROUP BY target ORDER BY total DESC LIMIT 15`, from),
       q(`SELECT COUNT(*) AS total FROM visitors WHERE date >= ?1`, from30),
+      // play.budgetkoreatravel.com (운정 한바퀴), stored with 'play:' kinds.
+      q(`SELECT kind, SUM(count) AS total FROM counters
+         WHERE date >= ?1 AND kind IN ('play:pageview','play:visit') GROUP BY kind`, from),
+      q(`SELECT COUNT(*) AS total FROM play_visitors WHERE date >= ?1`, from),
+      q(`SELECT date, kind, SUM(count) AS total FROM counters
+         WHERE date >= ?1 AND kind IN ('play:pageview','play:visit')
+         GROUP BY date, kind ORDER BY date`, from),
+      q(`SELECT target, SUM(count) AS total FROM counters
+         WHERE date >= ?1 AND kind = 'play:ref' GROUP BY target ORDER BY total DESC LIMIT 15`, from),
+      q(`SELECT target, SUM(count) AS total FROM counters
+         WHERE date >= ?1 AND kind = 'play:country' GROUP BY target ORDER BY total DESC LIMIT 15`, from),
+      q(`SELECT target, SUM(count) AS total FROM counters
+         WHERE date >= ?1 AND kind = 'play:utm' GROUP BY target ORDER BY total DESC LIMIT 15`, from),
     ]);
 
   const totalOf = (kind) => (totals.find((r) => r.kind === kind) || {}).total || 0;
@@ -129,6 +148,19 @@ async function handlePost(context) {
   for (let i = days - 1; i >= 0; i--) {
     const d = seoulDateOffset(i);
     series.push(dailyMap[d] || { date: d, pageviews: 0, visits: 0, clicks: 0 });
+  }
+
+  const playTotalOf = (kind) => (playTotals.find((r) => r.kind === kind) || {}).total || 0;
+  const playDailyMap = {};
+  for (const r of playDaily) {
+    playDailyMap[r.date] = playDailyMap[r.date] || { date: r.date, pageviews: 0, visits: 0 };
+    if (r.kind === 'play:pageview') playDailyMap[r.date].pageviews = r.total;
+    else if (r.kind === 'play:visit') playDailyMap[r.date].visits = r.total;
+  }
+  const playSeries = [];
+  for (let i = days - 1; i >= 0; i--) {
+    const d = seoulDateOffset(i);
+    playSeries.push(playDailyMap[d] || { date: d, pageviews: 0, visits: 0 });
   }
 
   return Response.json({
@@ -153,6 +185,18 @@ async function handlePost(context) {
       targetMonthlyVisitors: 1000,
       uniqueVisitors30d: (uniques30[0] || {}).total || 0,
       from30,
+    },
+    play: {
+      host: 'play.budgetkoreatravel.com',
+      summary: {
+        visits: playTotalOf('play:visit'),
+        uniqueVisitors: (playUniques[0] || {}).total || 0,
+        pageviews: playTotalOf('play:pageview'),
+      },
+      daily: playSeries,
+      refs: playRefs,
+      countries: playCountries,
+      utms: playUtms,
     },
   }, { headers: { 'Cache-Control': 'no-store' } });
 }
